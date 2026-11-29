@@ -1,5 +1,4 @@
 import { Fragment, StrictMode, useEffect, useRef, useState } from "react";
-import { createPortal } from "react-dom";
 import { createRoot } from "react-dom/client";
 import {
   BrowserRouter,
@@ -12,7 +11,6 @@ import {
   ArrowRight,
   Accessibility,
   Bell,
-  ArrowUp,
   Check,
   ClipboardList,
   ChevronLeft,
@@ -49,37 +47,64 @@ import {
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import type { LucideIcon } from "lucide-react";
 import "./styles/main.css";
-import resiliaLogo from "./images/Resilia-R.webp";
-import heroImage from "./images/hero.webp";
 import peopleImage from "./images/people.webp";
 import footerLogo from "./images/footer.webp";
 import loginLandImage from "./images/login-land.webp";
 import favicon from "./images/favicon.webp";
 import GradientWaves from "./components/GradientWaves";
-
-type Role =
-  | "Barangay Representative"
-  | "Student / Researcher"
-  | "University Coordinator"
-  | "Platform Administrator";
-type Concern = {
-  id: string;
-  title: string;
-  category: string;
-  location: string;
-  status: string;
-  date: string;
-};
-const roles: Role[] = [
-  "Barangay Representative",
-  "Student / Researcher",
-  "University Coordinator",
-  "Platform Administrator",
-];
-function isRole(value: string | null): value is Role {
-  return value !== null && roles.includes(value as Role);
-}
-type DemoSession = { active: true; role: Role; route: string };
+import Badge from "./components/ui/Badge";
+import Button from "./components/ui/Button";
+import DashboardFilter from "./components/ui/DashboardFilter";
+import Logo from "./components/ui/Logo";
+import Modal from "./components/ui/Modal";
+import SubmissionStatusSelect from "./components/ui/SubmissionStatusSelect";
+import WorkspaceShell from "./components/workspace/Shell";
+import WorkspaceSidebarContainer from "./components/workspace/WorkspaceSidebar";
+import WorkspaceUtilitiesContainer from "./components/workspace/WorkspaceUtilitiesContainer";
+import ExploreConcerns from "./pages/student/ExploreConcerns";
+import StudentOverview from "./pages/student/StudentOverview";
+import StudentProposals from "./pages/student/StudentProposals";
+import StudentResearch from "./pages/student/StudentResearch";
+import type { StudentPageDependencies } from "./pages/student/types";
+import CoordinatorOverview from "./pages/coordinator/CoordinatorOverview";
+import Collaborations from "./pages/coordinator/Collaborations";
+import Researchers from "./pages/coordinator/Researchers";
+import ResearchProposals from "./pages/coordinator/ResearchProposals";
+import type { CoordinatorPageDependencies } from "./pages/coordinator/types";
+import AdministratorOverview from "./pages/administrator/AdministratorOverview";
+import ProjectManagement from "./pages/administrator/ProjectManagement";
+import SubmissionManagement from "./pages/administrator/SubmissionManagement";
+import UserManagement from "./pages/administrator/UserManagement";
+import type { AdministratorPageDependencies } from "./pages/administrator/types";
+import BarangayOverview from "./pages/barangay/BarangayOverview";
+import ConcernSubmissions from "./pages/barangay/ConcernSubmissions";
+import BarangayMatchingPreview from "./pages/barangay/MatchingPreview";
+import type { BarangayPageDependencies } from "./pages/barangay/types";
+import Hero from "./pages/landing/Hero";
+import Marquee from "./pages/landing/Marquee";
+import ScrollToTop from "./pages/landing/ScrollToTop";
+import useLandingLifecycle from "./pages/landing/useLandingLifecycle";
+import {
+  coordinatorResearchers,
+  matchingConnections,
+  roles,
+  seedConcerns,
+  studentProposals,
+  studentResearch,
+  submissionStatuses,
+} from "./data/demo";
+import { getGreeting as formatGreeting } from "./utils/greeting";
+import { getPageTitle } from "./utils/pageMetadata";
+import { isRole } from "./utils/roles";
+import type {
+  AdminUser,
+  Concern,
+  DemoSession,
+  Proposal,
+  Role,
+  SubmissionStatus,
+} from "./types/domain";
+import type { CoordinatorResearcher } from "./components/workspace/types";
 function readDemoSession(): DemoSession | null {
   const rawSession = localStorage.getItem("resilia-demo-session");
   if (rawSession !== null) {
@@ -109,130 +134,12 @@ function rememberDemoRoute(path: string, role: Role) {
   if (!path.startsWith("/app")) return;
   localStorage.setItem("resilia-demo-session", JSON.stringify({ active: true, role, route: path } satisfies DemoSession));
 }
-function getPageTitle(path: string, role: Role) {
-  if (path === "/" || path === "") return "RESILIA | A Space for Shared Climate Action";
-  if (path === "/login") return "Choose Your Role | RESILIA";
-  if (path === "/app/account" || path === "/app/settings") return "My Account | RESILIA";
-  if (path === "/app") return `${role} | RESILIA`;
-  const pageNames: Array<[string, string]> = [
-    ["/app/submissions", "My Submissions"],
-    ["/app/matching", "Matching Preview"],
-    ["/app/explore", "Explore Concerns"],
-    ["/app/proposals", "My Proposals"],
-    ["/app/research", "My Research"],
-    ["/app/coordinator/proposals", "Research Proposals"],
-    ["/app/coordinator/collaborations", "Collaborations"],
-    ["/app/coordinator/researchers", "University Researchers"],
-    ["/app/admin/users", "User Management"],
-    ["/app/admin/submissions", "Community Submissions"],
-    ["/app/admin/projects", "Research Projects"],
-  ];
-  return `${pageNames.find(([prefix]) => path.startsWith(prefix))?.[1] ?? role} | RESILIA`;
-}
 const demoUser = {
   displayName: "Ren Lenon",
   initials: "R",
   role: "Barangay Representative" as Role,
 };
-const seedConcerns: Concern[] = [
-  {
-    id: "seasonal-flooding-sitio-riverside",
-    title: "Seasonal flooding around Sitio Riverside",
-    category: "Flooding",
-    location: "Brgy. San Isidro, Marikina",
-    status: "Under Review",
-    date: "Nov 18, 2026",
-  },
-  {
-    id: "water-access-dry-months",
-    title: "Water access during the dry months",
-    category: "Water Shortages",
-    location: "Brgy. Mabini, Iloilo",
-    status: "Matching",
-    date: "Nov 12, 2026",
-  },
-  {
-    id: "rice-plots-prolonged-heat",
-    title: "Rice plots affected by prolonged heat",
-    category: "Drought",
-    location: "Brgy. Maligaya, Nueva Ecija",
-    status: "In Research",
-    date: "Oct 29, 2026",
-  },
-];
-type Proposal = {
-  title: string;
-  concernId?: string;
-  concern: string;
-  researcher: string;
-  date: string;
-  status: "Draft" | "Submitted" | "Under Review" | "Accepted" | "Declined";
-  focus: string;
-};
-const studentProposals: Proposal[] = [
-  {
-    title: "Community water access mapping",
-    concernId: "water-access-dry-months",
-    concern: "Water access during the dry months",
-    researcher: "Ren",
-    date: "Nov 20, 2026",
-    status: "Under Review",
-    focus: "Water management and local infrastructure",
-  },
-  {
-    title: "Flood route documentation study",
-    concernId: "seasonal-flooding-sitio-riverside",
-    concern: "Seasonal flooding around Sitio Riverside",
-    researcher: "Ren",
-    date: "Nov 8, 2026",
-    status: "Draft",
-    focus: "Community flood mapping and early warning",
-  },
-];
-const studentResearch = [
-  {
-    title: "RiverWatch",
-    community: "Brgy. San Isidro, Marikina",
-    focus: "Community flood mapping and early warning research",
-    stage: "Field interviews",
-    progress: "68%",
-  },
-];
 
-function Logo({ compact = false }: { compact?: boolean }) {
-  return (
-    <Link className="logo" to="/">
-      <img className="logo-image" src={resiliaLogo} alt="R" />
-      {!compact && (
-        <span>
-          esilia<span className="logo-dot">.</span>
-        </span>
-      )}
-    </Link>
-  );
-}
-function Button({
-  children,
-  onClick,
-  light = false,
-  href,
-}: {
-  children: React.ReactNode;
-  onClick?: () => void;
-  light?: boolean;
-  href?: string;
-}) {
-  const c = `btn ${light ? "btn-light" : ""}`;
-  return href ? (
-    <a className={c} href={href}>
-      {children}
-    </a>
-  ) : (
-    <button type="button" className={c} onClick={onClick}>
-      {children}
-    </button>
-  );
-}
 function Reveal({
   children,
   className = "",
@@ -552,10 +459,6 @@ function syncClosingComposition() {
 }
 function PublicNav() {
   const [open, setOpen] = useState(false);
-  useEffect(() => {
-    syncClosingComposition();
-    refreshLandingComposition();
-  }, []);
   const nav = ["About", "How it works", "Challenges", "Features"];
   return (
     <header className="public-nav">
@@ -578,13 +481,6 @@ function PublicNav() {
   );
 }
 function refreshLandingComposition() {
-  const featureShell = document.querySelector<HTMLElement>(".feature-shell");
-  if (featureShell && !featureShell.dataset.platformReady) {
-    featureShell.dataset.platformReady = "true";
-    featureShell.dataset.platformReferenceReady = "true";
-    createRoot(featureShell).render(<PlatformFeatureSectionReference />);
-  }
-
   const challengeGrid = document.querySelector<HTMLElement>(
     ".challenges .challenge-grid",
   );
@@ -608,88 +504,23 @@ function refreshLandingComposition() {
     eyebrow.innerHTML =
       '<span class="eyebrow-dot"></span> A space for shared climate action';
 }
-function HeroArt() {
-  return (
-    <div className="hero-background" aria-hidden="true">
-      <img className="hero-background-image" src={heroImage} alt="" />
-    </div>
-  );
-}
-function ScrollToTop() {
-  const [visible, setVisible] = useState(false);
-
-  useEffect(() => {
-    const onScroll = () => setVisible(window.scrollY > 480);
-    onScroll();
-    window.addEventListener("scroll", onScroll, { passive: true });
-    return () => window.removeEventListener("scroll", onScroll);
-  }, []);
-
-  if (!visible) return null;
-
-  return (
-    <button
-      className="scroll-top"
-      type="button"
-      aria-label="Scroll to top"
-      onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}
-    >
-      <ArrowUp size={18} />
-    </button>
-  );
-}
 function Landing() {
+  useLandingLifecycle({
+    initialize: () => { syncClosingComposition(); refreshLandingComposition(); },
+    mountChallenge: mountChallengeEditorial,
+    normalizeChallengeRows,
+    observeChallengeRows,
+    mountChallengeFinal: mountChallengeEditorialFinal,
+    updateFooterLogo,
+    updateHeroEyebrow,
+  });
   return (
     <div className="landing">
       <ScrollToTop />
       <PublicNav />
       <main>
-        <section className="hero">
-          <div className="eyebrow">
-            <span className="eyebrow-dot" /> A prototype for shared climate
-            action
-          </div>
-          <h1>
-            Local challenges.
-            <br />
-            <em>Shared knowledge.</em>
-            <br />A resilient future.
-          </h1>
-          <p className="hero-copy">
-            Connecting communities and universities to explore research-driven
-            responses to climate challenges.
-          </p>
-          <div className="hero-actions">
-            <Button href="/login">Explore the platform</Button>
-            <a className="text-link" href="#how-it-works">
-              Discover how it works <ChevronRight size={17} />
-            </a>
-          </div>
-          <HeroArt />
-        </section>
-        <section className="ticker">
-          <div className="ticker-desktop-track" aria-label="RESILIA focus areas">
-            <span className="ticker-desktop-item"><span>COMMUNITIES</span><UsersRound size={16} aria-hidden="true" /></span>
-            <span className="ticker-desktop-item"><span>UNIVERSITIES</span><GraduationCap size={16} aria-hidden="true" /></span>
-            <span className="ticker-desktop-item"><span>RESEARCHERS</span><Search size={16} aria-hidden="true" /></span>
-            <span className="ticker-desktop-item"><span>CLIMATE RESILIENCE</span></span>
-          </div>
-          <div className="ticker-mobile-track" aria-hidden="true">
-            <div className="ticker-track">
-              {[0, 1].map((group) => (
-                <div className="ticker-group" key={group}>
-                  <span>COMMUNITIES</span>
-                  <i><UsersRound size={16} aria-hidden="true" /></i>
-                  <span>UNIVERSITIES</span>
-                  <i><GraduationCap size={16} aria-hidden="true" /></i>
-                  <span>RESEARCHERS</span>
-                  <i><Search size={16} aria-hidden="true" /></i>
-                  <span>CLIMATE RESILIENCE</span>
-                </div>
-              ))}
-            </div>
-          </div>
-        </section>
+        <Hero />
+        <Marquee />
         <section className="about section" id="about">
           <Reveal className="section-kicker">01 / the why</Reveal>
           <Reveal className="about-grid">
@@ -806,47 +637,7 @@ function Landing() {
         </section>
         <section className="features section" id="features">
           <Reveal className="section-kicker">04 / the platform</Reveal>
-          <Reveal className="feature-shell">
-            <div>
-              <h2>
-                Designed for the work <em>between</em> people.
-              </h2>
-              <p>
-                Not a black box. A shared workspace for questions, context, and
-                accountability.
-              </p>
-              <Button href="/login">Try demo mode</Button>
-            </div>
-            <div className="feature-list">
-              {[
-                [
-                  "Community submissions",
-                  "Document what is happening, with consent.",
-                ],
-                [
-                  "Matching preview",
-                  "See relevant fields and interests for human review.",
-                ],
-                [
-                  "Research workspace",
-                  "Keep milestones, updates, and teams in one place.",
-                ],
-                [
-                  "Accessible by design",
-                  "Mobile-friendly, low-data considerations, and assisted participation.",
-                ],
-              ].map(([t, d], i) => (
-                <div className="feature-row" key={t}>
-                  <span>0{i + 1}</span>
-                  <div>
-                    <h3>{t}</h3>
-                    <p>{d}</p>
-                  </div>
-                  <ChevronRight />
-                </div>
-              ))}
-            </div>
-          </Reveal>
+          <Reveal className="feature-shell"><PlatformFeatureSection /></Reveal>
         </section>
         <section className="final-cta">
           <h2>
@@ -940,177 +731,18 @@ function getDisplayInitials() {
   if (!stored) return demoUser.initials;
   return stored.trim().split(/\s+/).filter(Boolean).slice(0, 2).map((part) => part[0]).join("").toUpperCase() || demoUser.initials;
 }
-function getGreeting() {
-  const hour = new Date().getHours();
-  const greeting = hour < 12 ? "Good morning" : hour < 18 ? "Good afternoon" : "Good evening";
-  return `${greeting}, ${getDisplayName()}!`;
-}
-function useProfileName() {
-  const [name, setName] = useState(getDisplayName);
-  useEffect(() => {
-    const update = () => setName(getDisplayName());
-    window.addEventListener("resilia-profile-updated", update);
-    return () => window.removeEventListener("resilia-profile-updated", update);
-  }, []);
-  return name;
-}
-
 function logoutDemo(nav: (to: string, options?: { replace?: boolean }) => void) {
   localStorage.removeItem("resilia-role");
   localStorage.removeItem("resilia-demo-session");
   nav("/", { replace: true });
 }
 
-function ProfileMenu({ open, onClose, placement = "down" }: { open: boolean; onClose: () => void; placement?: "up" | "down" }) {
-  const nav = useNavigate();
-  const displayName = useProfileName();
-  const role = (localStorage.getItem("resilia-role") as Role) || demoUser.role;
-  const menuRef = useRef<HTMLDivElement>(null);
-  useEffect(() => {
-    if (!open) return;
-    const close = (event: MouseEvent) => {
-      if (!menuRef.current?.parentElement?.contains(event.target as Node)) onClose();
-    };
-    const escape = (event: KeyboardEvent) => event.key === "Escape" && onClose();
-    document.addEventListener("mousedown", close);
-    document.addEventListener("keydown", escape);
-    return () => {
-      document.removeEventListener("mousedown", close);
-      document.removeEventListener("keydown", escape);
-    };
-  }, [open, onClose]);
-  if (!open) return null;
-  return <div ref={menuRef} className={`profile-menu-surface ${placement}`} role="menu"><div className="profile-menu-user"><span className="avatar">{getDisplayInitials()}</span><div><b>{displayName}</b><small>{role}</small></div></div><button type="button" role="menuitem" onClick={() => { nav("/app/account"); onClose(); }}><UserRound size={16} /> My Account</button><button type="button" role="menuitem" onClick={() => { logoutDemo(nav); onClose(); }}><LogOut size={16} /> Logout</button></div>;
-}
-
-function WorkspaceSidebar({
-  mobileOpen,
-  onMobileClose,
-}: {
-  mobileOpen: boolean;
-  onMobileClose: () => void;
-}) {
-  const loc = useLocation();
-  const role = (localStorage.getItem("resilia-role") as Role) || demoUser.role;
-  const [profileOpen, setProfileOpen] = useState(false);
-  const displayName = getDisplayName();
-  const [collapsed, setCollapsed] = useState(() => {
-    const stored = localStorage.getItem("resilia-sidebar-collapsed-v2");
-    return stored === "true" || (stored === null && window.innerWidth <= 1100);
-  });
-  useEffect(() => {
-    localStorage.setItem("resilia-sidebar-collapsed-v2", String(collapsed));
-  }, [collapsed]);
-  useEffect(() => {
-    if (!mobileOpen) return;
-    const closeOnEscape = (event: KeyboardEvent) => {
-      if (event.key === "Escape") onMobileClose();
-    };
-    document.addEventListener("keydown", closeOnEscape);
-    return () => document.removeEventListener("keydown", closeOnEscape);
-  }, [mobileOpen, onMobileClose]);
-  const items: Array<[string, string, LucideIcon]> = role.startsWith("Barangay")
-    ? [
-        ["Overview", "/app", LayoutDashboard],
-        ["My submissions", "/app/submissions", ClipboardList],
-        ["Matching preview", "/app/matching", Network],
-      ]
-    : role.startsWith("Student")
-      ? [
-          ["Overview", "/app", LayoutDashboard],
-          ["Explore Concerns", "/app/explore", Search],
-          ["My Proposals", "/app/proposals", ClipboardList],
-          ["My Research", "/app/research", Sprout],
-        ]
-      : role.startsWith("University")
-        ? [
-            ["Overview", "/app", LayoutDashboard],
-            ["Research Proposals", "/app/coordinator/proposals", ClipboardList],
-            ["Collaborations", "/app/coordinator/collaborations", Network],
-            ["University Researchers", "/app/coordinator/researchers", UsersRound],
-          ]
-        : [
-            ["Overview", "/app", LayoutDashboard],
-          ["Community submissions", "/app/admin/submissions", ClipboardList],
-          ["Research projects", "/app/admin/projects", Layers],
-          ["User Management", "/app/admin/users", UsersRound],
-          ];
-  return (
-    <>
-      <aside
-        className={`sidebar ${mobileOpen ? "show" : ""} ${collapsed ? "collapsed" : ""}`}
-      >
-        <div className="side-top">
-          <Logo compact={collapsed && !mobileOpen} />
-          <button
-            className="sidebar-toggle"
-            type="button"
-            aria-label={collapsed ? "Expand sidebar" : "Collapse sidebar"}
-            title={collapsed ? "Expand sidebar" : "Collapse sidebar"}
-            onClick={() => setCollapsed((value) => !value)}
-          >
-            {collapsed ? (
-              <PanelLeftOpen size={18} />
-            ) : (
-              <PanelLeftClose size={18} />
-            )}
-          </button>
-          <button
-            className="sidebar-close"
-            type="button"
-            aria-label="Close navigation"
-            onClick={onMobileClose}
-          >
-            <X size={18} />
-          </button>
-        </div>
-        <nav className="side-nav" aria-label="Workspace navigation">
-          {items.map(([label, path, Icon]) => (
-            <Link
-              className={loc.pathname === path ? "active" : ""}
-              to={path}
-              key={path}
-              aria-label={label}
-              title={collapsed ? label : undefined}
-              onClick={onMobileClose}
-            >
-              <Icon size={18} />
-              {(!collapsed || mobileOpen) && <span>{label}</span>}
-            </Link>
-          ))}
-        </nav>
-        <div className="side-bottom">
-          <div className="side-profile-anchor">
-          <button className="side-user" type="button" aria-label="Open profile menu" aria-expanded={profileOpen} onClick={() => setProfileOpen((value) => !value)}>
-            <div className="avatar">{getDisplayInitials()}</div>
-            {(!collapsed || mobileOpen) && (
-              <div>
-                <b>{displayName}</b>
-                <small>{role}</small>
-              </div>
-            )}
-          </button>
-          <ProfileMenu open={profileOpen} onClose={() => setProfileOpen(false)} placement="up" />
-          </div>
-        </div>
-      </aside>
-      {mobileOpen && (
-        <button
-          className="sidebar-backdrop"
-          type="button"
-          aria-label="Close navigation"
-          onClick={onMobileClose}
-        />
-      )}
-    </>
-  );
-}
-type WorkspaceSearchResult = { type: string; title: string; meta: string; to: string };
-type WorkspaceNotification = { id: string; text: string; meta: string; to: string };
-
-function WorkspaceUtilities() {
+/* function WorkspaceUtilities() {
   const nav = useNavigate();
   const role = (localStorage.getItem("resilia-role") as Role) || demoUser.role;
+  const concerns = getStored();
+  const proposals = getStoredProposals();
+  return <WorkspaceUtilitiesContainer role={role} initials={getDisplayInitials()} concerns={concerns} proposals={proposals} coordinatorResearchers={coordinatorResearchers as CoordinatorResearcher[]} onNavigate={nav} />;
   const [searchOpen, setSearchOpen] = useState(false);
   const [notificationOpen, setNotificationOpen] = useState(false);
   const [query, setQuery] = useState("");
@@ -1155,7 +787,7 @@ function WorkspaceUtilities() {
     setReadIds(next);
     localStorage.setItem("resilia-read-notifications", JSON.stringify(next));
   };
-  return (
+  return <WorkspaceUtilitiesView role={role} initials={getDisplayInitials()} concerns={concerns} proposals={proposals} coordinatorResearchers={coordinatorResearchers as CoordinatorResearcher[]} notificationsEnabled={localStorage.getItem("resilia-notifications-enabled") !== "false"} readIds={readIds} onRead={markRead} onMarkAllRead={(ids) => { setReadIds(ids); localStorage.setItem("resilia-read-notifications", JSON.stringify(ids)); }} onNavigate={nav} />;
     <div className="header-actions workspace-utilities">
       <button className="icon-btn" type="button" aria-label="Search workspace" aria-expanded={searchOpen} onClick={() => { setSearchOpen(!searchOpen); setNotificationOpen(false); }}><Search size={18} /></button>
       <button className="icon-btn notification" type="button" aria-label={`Notifications${unread.length ? `, ${unread.length} unread` : ""}`} aria-expanded={notificationOpen} onClick={() => { setNotificationOpen(!notificationOpen); setSearchOpen(false); }}><Bell size={18} />{unread.length > 0 && <i>{unread.length}</i>}</button>
@@ -1163,7 +795,12 @@ function WorkspaceUtilities() {
       {searchOpen && <div className="workspace-utility-menu workspace-search-menu"><input autoFocus value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Search workspace records" aria-label="Search workspace records" />{query.trim() && (visibleResults.length ? visibleResults.map((result) => <button className="workspace-search-result" type="button" key={`${result.type}-${result.title}`} onClick={() => { nav(result.to); closeMenus(); }}>{result.title}<small>{result.type} · {result.meta}</small></button>) : <div className="workspace-menu-empty">No matching records found.</div>)}</div>}
       {notificationOpen && <div className="workspace-utility-menu notification-menu"><div className="workspace-menu-heading"><b>Notifications</b>{unread.length > 0 && <button type="button" onClick={() => { setReadIds(notifications.map((notification) => notification.id)); localStorage.setItem("resilia-read-notifications", JSON.stringify(notifications.map((notification) => notification.id))); }}>Mark all as read</button>}</div>{notifications.length ? notifications.map((notification) => <button className={`workspace-notification ${readIds.includes(notification.id) ? "read" : ""}`} type="button" key={notification.id} onClick={() => { markRead(notification.id); nav(notification.to); closeMenus(); }}><span>{notification.text}</span><small>{notification.meta}</small></button>) : <div className="workspace-menu-empty">No notifications yet.</div>}</div>}
     </div>
-  );
+}
+*/
+function WorkspaceUtilities() {
+  const nav = useNavigate();
+  const role = (localStorage.getItem("resilia-role") as Role) || demoUser.role;
+  return <WorkspaceUtilitiesContainer role={role} initials={getDisplayInitials()} concerns={getStored()} proposals={getStoredProposals()} coordinatorResearchers={coordinatorResearchers as CoordinatorResearcher[]} onNavigate={nav} />;
 }
 function AccountPage() {
   const [name, setName] = useState(getDisplayName);
@@ -1192,40 +829,12 @@ function AccountPage() {
   return <Shell><div className="workspace-page account-page"><div className="page-title"><div><div className="section-kicker">Workspace account</div><h1>My Account</h1><p>Manage your profile and workspace preferences in Demo Mode.</p></div><Link className="btn btn-light account-back" to="/app">Back to workspace</Link></div><section className="account-overview panel"><div className="account-avatar avatar">{getDisplayInitials()}</div><div><span className="section-kicker">Demo Mode</span><h2>{name}</h2><p>{role}</p></div><span className="account-demo-badge">Demo account</span></section><div className="account-grid"><section className="panel account-card"><div className="panel-head"><div><span className="section-kicker">Profile information</span><h2>Personal details</h2></div><UserRound size={22} /></div><label className="account-field"><span>Display name</span><input value={name} onChange={(event) => { setName(event.target.value); setSaved(false); }} aria-describedby={error ? "account-name-error" : undefined} />{error && <small id="account-name-error" className="account-error">{error}</small>}</label><label className="account-field"><span>Current role</span><input value={role} readOnly /></label><div className="account-actions"><button className="btn" type="button" onClick={saveName}>Save changes</button>{saved && <span className="account-saved" role="status"><Check size={15} /> Changes saved</span>}</div></section><section className="panel account-card"><div className="panel-head"><div><span className="section-kicker">Workspace preferences</span><h2>Stay in the loop</h2></div><Settings size={22} /></div><div className="preference-row"><div><b>Notifications</b><small>Show demo workspace activity in the notification menu.</small></div><button className={`account-toggle ${notifications ? "is-on" : ""}`} type="button" role="switch" aria-checked={notifications} aria-label="Toggle workspace notifications" onClick={() => updateNotifications(!notifications)}><span /></button></div><div className="account-demo-note"><span className="section-kicker">About Demo Mode</span><p>Profile preferences are saved in this browser. Real authentication and account management are not connected.</p></div></section></div><section className="panel account-card account-logout"><div><span className="section-kicker">Sign out</span><h2>Sign out</h2><p>End your current demo session and return to the RESILIA homepage.</p></div><button className="btn btn-light" type="button" onClick={() => logoutDemo(nav)}><LogOut size={17} /> Logout</button></section></div></Shell>;
 }
 function Shell({ children }: { children: React.ReactNode }) {
-  const [mobileSidebarOpen, setMobileSidebarOpen] = useState(false);
-  useEffect(() => {
-    const previousOverflow = document.body.style.overflow;
-    document.body.style.overflow = mobileSidebarOpen ? "hidden" : "";
-    return () => {
-      document.body.style.overflow = previousOverflow;
-    };
-  }, [mobileSidebarOpen]);
-  return (
-    <div className={`app-shell ${mobileSidebarOpen ? "is-mobile-drawer-open" : ""}`}>
-      <WorkspaceSidebar
-        mobileOpen={mobileSidebarOpen}
-        onMobileClose={() => setMobileSidebarOpen(false)}
-      />
-      <div className="app-main">
-        <div className="app-content">
-          <header className="mobile-workspace-header">
-            <button
-              className="mobile-menu-button"
-              type="button"
-              aria-label="Open navigation"
-              onClick={() => setMobileSidebarOpen(true)}
-            >
-              <Menu size={20} />
-            </button>
-            <WorkspaceUtilities />
-          </header>
-          {children}
-        </div>
-      </div>
-    </div>
-  );
+  const loc = useLocation();
+  const nav = useNavigate();
+  const role = (localStorage.getItem("resilia-role") as Role) || demoUser.role;
+  return <WorkspaceShell renderSidebar={(mobileOpen, onMobileClose) => <WorkspaceSidebarContainer mobileOpen={mobileOpen} onMobileClose={onMobileClose} pathname={loc.pathname} role={role} displayName={getDisplayName()} initials={getDisplayInitials()} onAccount={() => nav("/app/account")} onLogout={() => logoutDemo(nav)} />} utilities={<WorkspaceUtilities />}>{children}</WorkspaceShell>;
 }
-function Modal({
+/* function Modal({
   children,
   dirty = false,
   onClose,
@@ -1321,16 +930,7 @@ function Modal({
     </div>,
     document.body,
   );
-}
-function Badge({ children }: { children: React.ReactNode }) {
-  return (
-    <span
-      className={`badge ${String(children).toLowerCase().replace(" ", "-")}`}
-    >
-      {children}
-    </span>
-  );
-}
+} */
 function SelectField({
   children,
   className = "",
@@ -1343,15 +943,7 @@ function SelectField({
     </span>
   );
 }
-const submissionStatuses = [
-  "All statuses",
-  "Under Review",
-  "Matching",
-  "In Research",
-] as const;
-type SubmissionStatus = (typeof submissionStatuses)[number];
-
-function SubmissionStatusSelect({
+/* function SubmissionStatusSelect({
   value,
   onChange,
   options = submissionStatuses,
@@ -1484,411 +1076,15 @@ function SubmissionStatusSelect({
         )}
     </div>
   );
-}
-function DashboardFilter({ label }: { label: string }) {
+} */
+/* function DashboardFilter({ label }: { label: string }) {
   return (
     <span className="dashboard-filter">
       {label}
       <ChevronDown size={16} strokeWidth={1.9} aria-hidden="true" />
     </span>
   );
-}
-function BarangayDashboard() {
-  const [concerns, setConcerns] = useState(getStored);
-  const [showForm, setShowForm] = useState(false);
-  const [toast, setToast] = useState("");
-  const [title, setTitle] = useState("");
-  const [category, setCategory] = useState("Flooding");
-  const pending = concerns.filter((concern) =>
-    ["Under Review", "Submitted"].includes(concern.status),
-  ).length;
-  const reviewed = concerns.filter((concern) =>
-    ["Matching", "In Research"].includes(concern.status),
-  ).length;
-  const statusCounts = [
-    ["Reviewed", reviewed, "reviewed"],
-    ["In review", pending, "review"],
-    ["Draft", 0, "draft"],
-  ] as const;
-  const save = () => {
-    if (!title.trim()) return;
-    const next = [
-      {
-        id: `concern-${Date.now()}`,
-        title,
-        category,
-        location: "Demo location",
-        status: "Submitted",
-        date: "Just now",
-      },
-      ...concerns,
-    ];
-    localStorage.setItem("resilia-concerns", JSON.stringify(next));
-    setConcerns(next);
-    setTitle("");
-    setShowForm(false);
-    setToast("Concern saved locally");
-    setTimeout(() => setToast(""), 2200);
-  };
-  return (
-    <Shell>
-      <div className="barangay-dashboard">
-        <div className="workspace-utility-row">
-          <WorkspaceUtilities />
-        </div>
-        <header className="barangay-welcome">
-          <div>
-            <div className="section-kicker">Barangay workspace</div>
-            <h1>
-              {getGreeting()}{" "}
-              <Sun size={28} aria-hidden="true" />
-            </h1>
-            <p>Here&apos;s what&apos;s happening in your barangay workspace.</p>
-          </div>
-          <Button onClick={() => setShowForm(true)}>Share a concern</Button>
-        </header>
-
-        <div className="barangay-summary-grid">
-          <section className="dashboard-card summary-card">
-            <div className="dashboard-card-heading">
-              <h2>Total Concerns</h2>
-              <ChevronRight size={18} strokeWidth={1.9} />
-            </div>
-            <strong>{concerns.length}</strong>
-            <p>Community submissions</p>
-            <div
-              className="segment-meter"
-              aria-label={`${concerns.length} total concerns`}
-            >
-              {Array.from({ length: 12 }, (_, index) => (
-                <i
-                  key={index}
-                  className={
-                    index < Math.min(concerns.length, 12) ? "filled" : ""
-                  }
-                />
-              ))}
-            </div>
-          </section>
-          <section className="dashboard-card summary-card">
-            <div className="dashboard-card-heading">
-              <h2>Pending Reviews</h2>
-              <ChevronRight size={18} strokeWidth={1.9} />
-            </div>
-            <strong>{pending}</strong>
-            <p>Awaiting review</p>
-            <div
-              className="segment-meter orange"
-              aria-label={`${pending} pending reviews`}
-            >
-              {Array.from({ length: 12 }, (_, index) => (
-                <i
-                  key={index}
-                  className={index < Math.min(pending, 12) ? "filled" : ""}
-                />
-              ))}
-            </div>
-          </section>
-          <section className="dashboard-card project-highlight">
-            <div>
-              <h2>Active Research Projects</h2>
-              <strong>1</strong>
-              <p>RiverWatch</p>
-            </div>
-            <Sprout size={74} strokeWidth={1.2} aria-hidden="true" />
-          </section>
-        </div>
-
-        <div className="barangay-middle-grid">
-          <section className="dashboard-card concerns-card">
-            <div className="dashboard-card-heading">
-              <h2>Community Concerns</h2>
-              <DashboardFilter label="This month" />
-            </div>
-            {concerns.slice(0, 3).map((concern, index) => (
-              <Link
-                className="dashboard-concern-row"
-                to="/app/submissions"
-                key={concern.title}
-              >
-                <span className={`concern-icon concern-icon-${index}`}>
-                  {index === 0 ? (
-                    <Droplets size={24} />
-                  ) : index === 1 ? (
-                    <CloudRain size={24} />
-                  ) : (
-                    <Sprout size={24} />
-                  )}
-                </span>
-                <span className="dashboard-concern-copy">
-                  <b>{concern.title}</b>
-                  <small>
-                    {concern.location} · {concern.category}
-                  </small>
-                </span>
-                <ChevronRight size={18} strokeWidth={1.9} />
-              </Link>
-            ))}
-          </section>
-
-          <section className="dashboard-card matches-card">
-            <div className="dashboard-card-heading">
-              <h2>Research Matches</h2>
-            </div>
-            <div className="match-empty">
-              <div className="match-donut">
-                <span>
-                  —<small>No match data</small>
-                </span>
-              </div>
-              <p>Matching previews will appear when a concern is reviewed.</p>
-            </div>
-          </section>
-
-          <section className="dashboard-card status-card">
-            <div className="dashboard-card-heading">
-              <h2>Submissions Status</h2>
-              <DashboardFilter label="Current records" />
-            </div>
-            <div
-              className="status-chart"
-              aria-label="Submission status summary"
-            >
-              <div className="status-bar">
-                {statusCounts.map(([label, count, tone]) => (
-                  <i
-                    className={tone}
-                    style={{ flex: Math.max(count, 0.25) }}
-                    key={label}
-                  />
-                ))}
-              </div>
-              <div className="status-legend">
-                {statusCounts.map(([label, count, tone]) => (
-                  <span key={label}>
-                    <i className={tone} /> {label} <b>{count}</b>
-                  </span>
-                ))}
-              </div>
-            </div>
-          </section>
-        </div>
-
-        <div className="barangay-bottom-grid">
-          <section className="dashboard-card project-progress-card">
-            <div className="dashboard-card-heading">
-              <h2>Project Progress</h2>
-              <b className="project-percent">68%</b>
-            </div>
-            <div className="project-name">
-              <span>
-                <Leaf size={28} />
-              </span>
-              <div>
-                <h3>RiverWatch</h3>
-                <p>Community flood mapping and early warning research.</p>
-              </div>
-            </div>
-            <div className="project-progress-track">
-              <span />
-            </div>
-            <div className="project-milestones">
-              <span>
-                <Check size={15} /> Field interviews completed
-              </span>
-              <span>
-                <Check size={15} /> Mapping sprint completed
-              </span>
-              <span>
-                <i /> Pilot feedback in progress
-              </span>
-            </div>
-          </section>
-          <section className="dashboard-card activity-card">
-            <div className="dashboard-card-heading">
-              <h2>Recent Activity</h2>
-              <Link to="/app/submissions">
-              View all <ChevronRight size={16} strokeWidth={1.9} />
-              </Link>
-            </div>
-            <div className="activity-row">
-              <UsersRound size={22} />
-              <div>
-                <b>Research match found</b>
-                <span>Review related research for seasonal flooding</span>
-              </div>
-              <small>2h ago</small>
-            </div>
-            <div className="activity-row">
-              <MessageSquarePlus size={22} />
-              <div>
-                <b>New concern submitted</b>
-                <span>Water access during dry months</span>
-              </div>
-              <small>5h ago</small>
-            </div>
-            <div className="activity-row">
-              <Sprout size={22} />
-              <div>
-                <b>Project updated</b>
-                <span>RiverWatch progress increased to 68%</span>
-              </div>
-              <small>1d ago</small>
-            </div>
-          </section>
-        </div>
-      </div>
-      {showForm && (
-        <Modal
-          dirty={Boolean(title.trim())}
-          onClose={() => setShowForm(false)}
-          title="New community concern"
-        >
-            <span className="section-kicker">New community concern</span>
-            <h2>What&apos;s happening locally?</h2>
-            <p className="muted">
-              This saves only to your browser for the demo.
-            </p>
-            <label>
-              Concern title
-              <input
-                value={title}
-                onChange={(event) => setTitle(event.target.value)}
-                placeholder="e.g. Flooding near the elementary school"
-                autoFocus
-              />
-            </label>
-            <label>
-              Climate category
-              <SubmissionStatusSelect
-                value={category}
-                onChange={setCategory}
-                options={["Flooding", "Drought", "Water shortages", "Agriculture"]}
-                ariaLabel="Select climate category"
-              />
-            </label>
-            <label className="consent">
-              <input type="checkbox" /> I confirm this is a community-provided
-              concern.
-            </label>
-            <Button onClick={save}>Save concern</Button>
-        </Modal>
-      )}
-      {toast && (
-        <div className="toast">
-          <Check size={17} />
-          {toast}
-        </div>
-      )}
-    </Shell>
-  );
-}
-function AdminOverview() {
-  const location = useLocation();
-  const concerns = getStored();
-  const proposals = getStoredProposals();
-  const statuses = ["Submitted", "Under Review", "Matching", "In Research", "Completed", "Rejected"];
-  const statusCounts = statuses.map((status) => [status, concerns.filter((concern) => concern.status === status).length] as const);
-  const activities = [
-    ...concerns.slice(0, 3).map((concern) => ({ label: "Community concern", title: concern.title, date: concern.date })),
-    ...proposals.slice(0, 2).map((proposal) => ({ label: "Proposal update", title: proposal.title, date: proposal.date })),
-    ...studentResearch.slice(0, 1).map((project) => ({ label: "Collaboration", title: project.title, date: "Active" })),
-  ].sort((a, b) => {
-    const time = (date: string) => date === "Just now" ? Number.MAX_SAFE_INTEGER : Date.parse(date) || 0;
-    return time(b.date) - time(a.date);
-  }).slice(0, 5);
-  const isOverview = location.pathname === "/app";
-  return (
-    <Shell>
-      <div className="workspace-page admin-workspace">
-        <div className="page-title">
-          <div>
-            <div className="section-kicker">Platform administration</div>
-            <h1>{getGreeting()}</h1>
-            <p>Monitor platform activity, manage users, and oversee community–university collaboration.</p>
-          </div>
-          {isOverview && <WorkspaceUtilities />}
-        </div>
-        <div className="stat-grid coordinator-summary-grid admin-summary-grid">
-          <Link className="stat-card coordinator-summary-card featured" to="/app/admin/users" aria-label="View registered users">
-            <div className="coordinator-card-top"><span className="coordinator-summary-icon"><UsersRound size={22} strokeWidth={1.8} /></span><ChevronRight size={18} /></div>
-            <span>{roles.length}</span>
-            <p>Registered users</p>
-            <small>{roles.length} demo role account{roles.length === 1 ? "" : "s"}</small>
-          </Link>
-          <Link className="stat-card coordinator-summary-card" to="/app/admin/submissions" aria-label="View community concerns">
-            <div className="coordinator-card-top"><span className="coordinator-summary-icon"><ClipboardList size={22} strokeWidth={1.8} /></span><ChevronRight size={18} /></div>
-            <span>{concerns.length}</span>
-            <p>Community concerns</p>
-            <small>{concerns.length} recorded concern{concerns.length === 1 ? "" : "s"}</small>
-          </Link>
-          <Link className="stat-card coordinator-summary-card" to="/app/admin/projects" aria-label="View research collaborations">
-            <div className="coordinator-card-top"><span className="coordinator-summary-icon"><Network size={22} strokeWidth={1.8} /></span><ChevronRight size={18} /></div>
-            <span>{studentResearch.length}</span>
-            <p>Research collaborations</p>
-            <small>{studentResearch.length} active collaboration{studentResearch.length === 1 ? "" : "s"}</small>
-          </Link>
-          <Link className="stat-card coordinator-summary-card" to="/app/admin/projects" aria-label="View participating universities">
-            <div className="coordinator-card-top"><span className="coordinator-summary-icon"><GraduationCap size={22} strokeWidth={1.8} /></span><ChevronRight size={18} /></div>
-            <span>0</span>
-            <p>Participating universities</p>
-            <small>No university records in demo data</small>
-          </Link>
-        </div>
-        <div className="dashboard-grid coordinator-dashboard-grid admin-dashboard-grid">
-          <section className="panel concern-panel">
-            <div className="panel-head"><div><span className="section-kicker">Recent platform activity</span><h2>Latest records</h2></div><Link className="text-link" to="/app/admin/submissions">View all <ChevronRight size={16} /></Link></div>
-            <div className="admin-activity-list">{activities.map((activity) => <div className="admin-activity-row" key={`${activity.label}-${activity.title}`}><div><b>{activity.title}</b><span>{activity.label}</span></div><small>{activity.date}</small></div>)}</div>
-            {!activities.length && <div className="student-empty">No platform activity recorded yet.</div>}
-          </section>
-          <section className="panel admin-status-panel">
-            <div className="panel-head"><div><span className="section-kicker">Community concerns</span><h2>By status</h2></div></div>
-            <div className="admin-status-list">{statusCounts.map(([status, count]) => <div className="admin-status-row" key={status}><span>{status}</span><strong>{count}</strong></div>)}</div>
-          </section>
-        </div>
-        <div className="dashboard-grid coordinator-dashboard-grid admin-dashboard-grid">
-          <section className="panel admin-role-panel" id="user-distribution"><div className="panel-head"><div><span className="section-kicker">User distribution</span><h2>Demo accounts by role</h2></div></div><div className="admin-role-list">{roles.map((role) => <div className="admin-role-row" key={role}><span>{role}</span><strong>{roles.filter((candidate) => candidate === role).length}</strong></div>)}</div></section>
-          <section className="panel admin-overview-panel"><div className="panel-head"><div><span className="section-kicker">Platform overview</span><h2>Collaboration records</h2></div><Link className="text-link" to="/app/admin/projects">View projects <ChevronRight size={16} /></Link></div><p>{studentResearch.length ? `${studentResearch[0].title} is currently at ${studentResearch[0].progress}.` : "No active collaborations are recorded."}</p><div className="research-area-list"><span>Universities: 0</span><span>Active collaborations: {studentResearch.length}</span></div></section>
-        </div>
-      </div>
-    </Shell>
-  );
-}
-type AdminUser = { id: string; name: string; role: Role; status: "Active"; detail: string };
-function getAdminUsers(): AdminUser[] {
-  return [
-    { id: "barangay-demo", name: getDisplayName(), role: "Barangay Representative", status: "Active", detail: "Demo community workspace account." },
-    { id: "student-demo", name: "Demo Student", role: "Student / Researcher", status: "Active", detail: "Demo research workspace account." },
-    { id: "coordinator-demo", name: "Demo Coordinator", role: "University Coordinator", status: "Active", detail: "Demo university coordination account." },
-    { id: "administrator-demo", name: "Demo Administrator", role: "Platform Administrator", status: "Active", detail: "Demo platform oversight account." },
-  ];
-}
-function AdminUserDetails({ user, onClose }: { user: AdminUser; onClose: () => void }) {
-  return <Modal title={`User details: ${user.name}`} onClose={onClose}><span className="section-kicker">Demo account</span><h2>{user.name}</h2><div className="submission-detail-grid"><div><span>Role</span><strong>{user.role}</strong></div><div><span>Account status</span><Badge>{user.status}</Badge></div></div><p className="modal-note">{user.detail} This record is part of the frontend-only RESILIA demonstration.</p></Modal>;
-}
-function AdminUsers() {
-  const users = getAdminUsers();
-  const [query, setQuery] = useState("");
-  const [role, setRole] = useState("All roles");
-  const [selected, setSelected] = useState<AdminUser | null>(null);
-  const filtered = users.filter((user) => `${user.name} ${user.role}`.toLowerCase().includes(query.toLowerCase()) && (role === "All roles" || user.role === role));
-  return <Shell><div className="workspace-page admin-workspace"><div className="page-title"><div><div className="section-kicker">Platform administration</div><h1>User Management</h1><p>View and manage registered users and their platform roles.</p></div></div><div className="stat-grid admin-user-summary"><div className="stat-card coordinator-summary-card featured"><span>{users.length}</span><p>Total users</p><small>Demo accounts</small></div>{roles.map((userRole) => <div className="stat-card coordinator-summary-card" key={userRole}><span>{users.filter((user) => user.role === userRole).length}</span><p>{userRole}</p><small>Demo account</small></div>)}</div><div className="toolbar admin-filters student-filters"><label className="search-field"><Search size={17} /><input value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Search users or roles" aria-label="Search users or roles" /></label><SubmissionStatusSelect value={role} onChange={setRole} options={["All roles", ...roles]} ariaLabel="Filter users by role" /></div><section className="panel table-panel admin-users-table-panel"><div className="table-head admin-users-table-head"><span>Name</span><span>Role</span><span>Account status</span><span>Actions</span></div>{filtered.map((user) => <div className="table-row admin-user-row" key={user.id}><div><b>{user.name}</b><small>Demo account</small></div><span>{user.role}</span><Badge>{user.status}</Badge><button className="text-link admin-user-action" type="button" onClick={() => setSelected(user)}>View details <ChevronRight size={16} /></button></div>)}{!filtered.length && <div className="student-empty">No users match the current search or role filter.</div>}<div className="admin-user-mobile-list" aria-label="Registered users">{filtered.map((user) => <button className="submission-mobile-card admin-user-mobile-card" type="button" key={`mobile-${user.id}`} onClick={() => setSelected(user)} aria-label={`View details for ${user.name}`}><div className="submission-mobile-card-top"><div className="admin-user-mobile-identity"><span className="avatar">{user.name.split(/\s+/).filter(Boolean).slice(0, 2).map((part) => part[0]).join("").toUpperCase()}</span><strong>{user.name}</strong></div><Badge>{user.status}</Badge></div><span className="submission-mobile-category">Demo account · {user.role}</span><span className="text-link admin-user-mobile-action">View details <ChevronRight size={15} /></span></button>)}{!filtered.length && <div className="submission-empty submission-mobile-empty"><strong>No users found</strong><span>Try another search or role filter.</span></div>}</div></section></div>{selected && <AdminUserDetails user={selected} onClose={() => setSelected(null)} />}</Shell>;
-}
-function AdminConcernDetails({ concern, onClose }: { concern: Concern; onClose: () => void }) {
-  return <Modal title={`Concern details: ${concern.title}`} onClose={onClose}><span className="section-kicker">Community concern</span><h2>{concern.title}</h2><div className="submission-detail-grid"><div><span>Category</span><strong>{concern.category}</strong></div><div><span>Location</span><strong>{concern.location}</strong></div><div><span>Submitted</span><strong>{concern.date}</strong></div><div><span>Status</span><Badge>{concern.status}</Badge></div></div><p className="modal-note">Administrator review is a demo oversight workflow. It does not represent a live platform record.</p></Modal>;
-}
-function AdminSubmissions() {
-  const [query, setQuery] = useState("");
-  const [status, setStatus] = useState("All statuses");
-  const [selected, setSelected] = useState<Concern | null>(null);
-  const concerns = getStored();
-  const statuses = ["All statuses", ...Array.from(new Set(concerns.map((concern) => concern.status)))];
-  const filtered = concerns.filter((concern) => `${concern.title} ${concern.location} ${concern.category}`.toLowerCase().includes(query.toLowerCase()) && (status === "All statuses" || concern.status === status));
-  return <Shell><div className="workspace-page admin-workspace"><div className="page-title"><div><div className="section-kicker">Platform administration</div><h1>Community Submissions</h1><p>Review the community concerns recorded in this demo workspace.</p></div></div><div className="toolbar admin-filters student-filters"><label className="search-field"><Search size={17} /><input value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Search submissions" aria-label="Search submissions" /></label><SubmissionStatusSelect value={status} onChange={setStatus} options={statuses} ariaLabel="Filter submissions by status" /></div><section className="panel table-panel submissions-table-panel"><div className="table-head"><span>Concern</span><span>Location</span><span>Submitted</span><span>Status</span></div>{filtered.map((concern) => <button className="table-row submission-row" type="button" key={concern.id} onClick={() => setSelected(concern)}><div><b>{concern.title}</b><small>{concern.category}</small></div><span>{concern.location}</span><span>{concern.date}</span><Badge>{concern.status}</Badge></button>)}{!filtered.length && <div className="submission-empty"><strong>No submissions found</strong><span>Try another status filter.</span></div>}<div className="submission-mobile-list" aria-label="Community submissions">{filtered.map((concern) => <button className="submission-mobile-card" type="button" key={`mobile-${concern.id}`} onClick={() => setSelected(concern)} aria-label={`View details for ${concern.title}`}><div className="submission-mobile-card-top"><strong>{concern.title}</strong><Badge>{concern.status}</Badge></div><span className="submission-mobile-category">{concern.category}</span><span className="submission-mobile-location"><MapPin size={17} aria-hidden="true" />{concern.location}</span><ChevronRight className="submission-mobile-chevron" size={22} aria-hidden="true" /></button>)}{!filtered.length && <div className="submission-empty submission-mobile-empty"><strong>No submissions found</strong><span>Try another status filter.</span></div>}</div><div className="submission-mobile-count">Showing {filtered.length} of {concerns.length} submissions</div></section></div>{selected && <AdminConcernDetails concern={selected} onClose={() => setSelected(null)} />}</Shell>;
-}
-function AdminProjects() {
-  return <Shell><div className="workspace-page admin-workspace"><div className="page-title"><div><div className="section-kicker">Platform administration</div><h1>Research Projects</h1><p>Monitor existing research collaborations and their current progress.</p></div></div>{studentResearch.length ? <section className="panel admin-project-card">{studentResearch.map((project) => <div className="admin-project-row" key={project.title}><div className="panel-head"><div><span className="section-kicker">Active collaboration</span><h2>{project.title}</h2></div><span className="progress-value">{project.progress}</span></div><p>{project.focus}</p><div className="coordinator-collaboration-grid"><div><span>Partner community</span><strong>{project.community}</strong></div><div><span>Current stage</span><strong>{project.stage}</strong></div></div><div className="project-progress-track"><span style={{ width: project.progress }} /></div></div>)}</section> : <section className="panel matching-empty"><Network size={30} /><h2>No research projects recorded</h2><p>Active collaborations will appear here when demo records exist.</p></section>}</div></Shell>;
-}
+} */
 function Dashboard() {
   const role = (localStorage.getItem("resilia-role") as Role) || demoUser.role;
   const [concerns, setConcerns] = useState(getStored);
@@ -1897,10 +1093,10 @@ function Dashboard() {
   const [title, setTitle] = useState("");
   const [category, setCategory] = useState("Flooding");
   const isBarangay = role.startsWith("Barangay");
-  if (isBarangay) return <BarangayDashboard />;
-  if (role.startsWith("Student")) return <StudentOverview />;
-  if (role.startsWith("University")) return <CoordinatorOverview />;
-  if (role.startsWith("Platform")) return <AdminOverview />;
+  if (isBarangay) return <BarangayOverview dependencies={getBarangayPageDependencies()} />;
+  if (role.startsWith("Student")) return <StudentOverview dependencies={getStudentPageDependencies()} />;
+  if (role.startsWith("University")) return <CoordinatorOverview dependencies={getCoordinatorPageDependencies()} />;
+  if (role.startsWith("Platform")) return <AdministratorOverview dependencies={getAdministratorPageDependencies()} />;
   const save = () => {
     if (!title.trim()) return;
     const next = [
@@ -1949,7 +1145,7 @@ function Dashboard() {
             {isBarangay ? "Barangay workspace" : "Research workspace"}
           </div>
           <h1>
-            {getGreeting()}{" "}
+            {formatGreeting(getDisplayName())}{" "}
             <Sun size={20} aria-hidden="true" />
           </h1>
           <p>Here’s a clear view of what’s moving forward today.</p>
@@ -2082,165 +1278,6 @@ function Dashboard() {
     </Shell>
   );
 }
-function ConcernDetails({
-  concern,
-  onClose,
-}: {
-  concern: Concern;
-  onClose: () => void;
-}) {
-  const eligible = ["Matching", "In Research"].includes(concern.status);
-  return (
-    <Modal title={`Concern details: ${concern.title}`} onClose={onClose}>
-      <span className="section-kicker">Community concern</span>
-      <h2>{concern.title}</h2>
-      <div className="submission-detail-grid">
-        <div>
-          <span>Category</span>
-          <strong>{concern.category}</strong>
-        </div>
-        <div>
-          <span>Location</span>
-          <strong>{concern.location}</strong>
-        </div>
-        <div>
-          <span>Status</span>
-          <Badge>{concern.status}</Badge>
-        </div>
-        <div>
-          <span>Visibility</span>
-          <strong>{eligible ? "Available for research" : "Pending review"}</strong>
-        </div>
-      </div>
-      {eligible && (
-        <div className="modal-action-row">
-          <Link className="btn" to={`/app/proposals?concernId=${encodeURIComponent(concern.id)}&concern=${encodeURIComponent(concern.title)}`}>
-            Propose research
-          </Link>
-        </div>
-      )}
-    </Modal>
-  );
-}
-function StudentOverview() {
-  const concerns = getStored();
-  const proposals = getStoredProposals();
-  const underReview = proposals.filter((proposal) => proposal.status === "Under Review");
-  const opportunities = concerns.filter((concern) =>
-    ["Matching", "In Research"].includes(concern.status),
-  );
-  const [selected, setSelected] = useState<Concern | null>(null);
-  return (
-    <Shell>
-      <div className="workspace-page student-workspace">
-        <div className="page-title">
-          <div>
-            <div className="section-kicker">Research workspace</div>
-            <h1>{getGreeting()}</h1>
-            <p>Explore community challenges and turn research into meaningful collaboration.</p>
-          </div>
-          <WorkspaceUtilities />
-        </div>
-        <div className="stat-grid student-summary-grid">
-          <Link className="stat-card coordinator-summary-card student-summary-card featured" to="/app/explore" aria-label="View research opportunities">
-            <div className="coordinator-card-top"><span className="coordinator-summary-icon"><Search size={22} strokeWidth={1.8} /></span><ChevronRight size={18} /></div>
-            <span>{opportunities.length}</span>
-            <p>Available research opportunities</p>
-            <small>{opportunities.length} reviewed concerns available</small>
-          </Link>
-          <Link className="stat-card coordinator-summary-card student-summary-card" to="/app/proposals" aria-label="View submitted proposals">
-            <div className="coordinator-card-top"><span className="coordinator-summary-icon"><FileText size={22} strokeWidth={1.8} /></span><ChevronRight size={18} /></div>
-            <span>{proposals.length}</span>
-            <p>My submitted proposals</p>
-            <small>{proposals.length} proposal record{proposals.length === 1 ? "" : "s"}</small>
-          </Link>
-          <Link className="stat-card coordinator-summary-card student-summary-card" to="/app/proposals?status=Under%20Review" aria-label="View proposals under review">
-            <div className="coordinator-card-top"><span className="coordinator-summary-icon"><ClipboardCheck size={22} strokeWidth={1.8} /></span><ChevronRight size={18} /></div>
-            <span>{underReview.length}</span>
-            <p>Proposals under review</p>
-            <small>{underReview.length} proposal{underReview.length === 1 ? "" : "s"} in review</small>
-          </Link>
-          <Link className="stat-card coordinator-summary-card student-summary-card" to="/app/research" aria-label="View active research collaborations">
-            <div className="coordinator-card-top"><span className="coordinator-summary-icon"><Handshake size={22} strokeWidth={1.8} /></span><ChevronRight size={18} /></div>
-            <span>{studentResearch.length}</span>
-            <p>Active research collaborations</p>
-            <small>{studentResearch[0]?.title ?? "No active project"}</small>
-          </Link>
-        </div>
-        <div className="dashboard-grid student-dashboard-grid">
-          <section className="panel concern-panel">
-            <div className="panel-head">
-              <div>
-                <span className="section-kicker">Verified for exploration</span>
-                <h2>Community research opportunities</h2>
-              </div>
-              <Link className="text-link" to="/app/explore">Explore all <ChevronRight size={16} /></Link>
-            </div>
-            {opportunities.map((concern) => (
-              <div className="concern-row" key={concern.title}>
-                <div className="mini-icon"><CloudRain size={17} /></div>
-                <div className="concern-copy">
-                  <b>{concern.title}</b>
-                  <span>{concern.location} · {concern.category}</span>
-                </div>
-                <button className="text-link" type="button" onClick={() => setSelected(concern)}>View details <ChevronRight size={15} /></button>
-              </div>
-            ))}
-            {!opportunities.length && <div className="student-empty">No reviewed concerns are available yet.</div>}
-          </section>
-          <section className="panel progress-panel">
-            <div className="panel-head">
-              <div>
-                <span className="section-kicker">My research activity</span>
-                <h2>{studentResearch[0]?.title ?? "No active collaboration"}</h2>
-              </div>
-              {studentResearch[0] && <span className="progress-value">{studentResearch[0].progress}</span>}
-            </div>
-            {studentResearch[0] ? (
-              <>
-                <p>{studentResearch[0].focus}</p>
-                <div className="progress-bar"><span style={{ width: studentResearch[0].progress }} /></div>
-                <div className="milestones"><span><i className="done" />{studentResearch[0].stage}</span><span><i />Community feedback</span></div>
-              </>
-            ) : <div className="student-empty">Accepted or active projects will appear here.</div>}
-          </section>
-        </div>
-        <section className="panel student-research-areas">
-          <div className="panel-head"><div><span className="section-kicker">Research areas</span><h2>Questions worth exploring</h2></div></div>
-          <div className="research-area-list"><span>Flood resilience</span><span>Water management</span><span>Climate-smart agriculture</span><span>Community adaptation</span></div>
-        </section>
-      </div>
-      {selected && <ConcernDetails concern={selected} onClose={() => setSelected(null)} />}
-    </Shell>
-  );
-}
-function ExploreConcerns() {
-  const eligible = getStored().filter((concern) => ["Matching", "In Research"].includes(concern.status));
-  const [query, setQuery] = useState("");
-  const [category, setCategory] = useState("All categories");
-  const [selected, setSelected] = useState<Concern | null>(null);
-  const categories = ["All categories", ...Array.from(new Set(eligible.map((concern) => concern.category)))];
-  const concerns = eligible.filter((concern) =>
-    `${concern.title} ${concern.location} ${concern.category}`.toLowerCase().includes(query.toLowerCase()) &&
-    (category === "All categories" || concern.category === category),
-  );
-  return (
-    <Shell>
-      <div className="workspace-page student-workspace">
-        <div className="page-title"><div><div className="section-kicker">Research workspace</div><h1>Explore Concerns</h1><p>Browse reviewed community concerns available for research exploration.</p></div></div>
-        <div className="toolbar student-filters">
-          <label className="search-field"><Search size={17} /><input value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Search concerns or keywords" aria-label="Search concerns" /></label>
-          <SubmissionStatusSelect value={category} onChange={setCategory} options={categories} ariaLabel="Filter by climate category" />
-        </div>
-        <section className="student-concern-grid">
-          {concerns.map((concern) => <article className="student-concern-card" key={concern.id}><span className="section-kicker">{concern.category}</span><h2>{concern.title}</h2><p>{concern.location}</p><div><button className="text-link" type="button" onClick={() => setSelected(concern)}>View details <ChevronRight size={15} /></button><Link className="btn btn-small" to={`/app/proposals?concernId=${encodeURIComponent(concern.id)}&concern=${encodeURIComponent(concern.title)}`}>Propose research</Link></div></article>)}
-          {!concerns.length && <div className="student-empty">No reviewed concerns match your search.</div>}
-        </section>
-      </div>
-      {selected && <ConcernDetails concern={selected} onClose={() => setSelected(null)} />}
-    </Shell>
-  );
-}
 function getStoredProposals(): Proposal[] {
   try {
     const stored = JSON.parse(localStorage.getItem("resilia-proposals") ?? "null");
@@ -2249,366 +1286,55 @@ function getStoredProposals(): Proposal[] {
     return studentProposals;
   }
 }
-function StudentProposals() {
-  const location = useLocation();
-  const concerns = getStored().filter((concern) => ["Matching", "In Research"].includes(concern.status));
-  const [proposals, setProposals] = useState(getStoredProposals);
-  const [query, setQuery] = useState("");
-  const initialStatus = new URLSearchParams(location.search).get("status") === "Under Review" ? "Under Review" : "All statuses";
-  const [status, setStatus] = useState(initialStatus);
-  const [selected, setSelected] = useState<Proposal | null>(null);
-  const params = new URLSearchParams(location.search);
-  const concernParam = params.get("concern");
-  const concernIdParam = params.get("concernId");
-  const preselectedConcern = concerns.find((item) => item.id === concernIdParam || item.title === concernParam);
-  const [showForm, setShowForm] = useState(Boolean(preselectedConcern));
-  const [title, setTitle] = useState("");
-  const [concern, setConcern] = useState(preselectedConcern?.title ?? concerns[0]?.title ?? "");
-  const [toast, setToast] = useState("");
-  const proposalStatuses = ["All statuses", "Draft", "Submitted", "Under Review", "Accepted", "Declined"];
-  const filtered = proposals.filter((proposal) =>
-    `${proposal.title} ${proposal.concern} ${proposal.focus}`.toLowerCase().includes(query.toLowerCase()) &&
-    (status === "All statuses" || proposal.status === status),
-  );
-  const saveDraft = () => {
-    if (!title.trim() || !concern) return;
-    if (proposals.some((proposal) => proposal.title.trim().toLowerCase() === title.trim().toLowerCase() && proposal.concern === concern)) return;
-    const next = [{ title: title.trim(), concern, concernId: concerns.find((item) => item.title === concern)?.id, researcher: "Ren", date: "Just now", status: "Draft" as const, focus: "Student-proposed research question" }, ...proposals];
-    setProposals(next);
-    localStorage.setItem("resilia-proposals", JSON.stringify(next));
-    setTitle("");
-    setShowForm(false);
-    setToast("Proposal saved locally");
-    setTimeout(() => setToast(""), 2200);
+function getStudentPageDependencies(): StudentPageDependencies {
+  return {
+    Shell,
+    WorkspaceUtilities,
+    Badge,
+    Button,
+    Modal,
+    SubmissionStatusSelect,
+    getStored,
+    getStoredProposals,
+    getDisplayName,
   };
-  return (
-    <Shell>
-      <div className="workspace-page student-workspace student-proposals-page">
-        <div className="page-title"><div><div className="section-kicker">Research workspace</div><h1>My Proposals</h1><p>Track your own research proposals and demo workflow status.</p></div></div>
-        <div className="toolbar student-filters student-proposals-filters">
-          <label className="search-field"><Search size={17} /><input value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Search proposals" aria-label="Search proposals" /></label>
-          <SubmissionStatusSelect value={status} onChange={setStatus} options={proposalStatuses} ariaLabel="Filter proposals by status" />
-          <div className="student-proposals-new"><Button onClick={() => setShowForm(true)}>New proposal</Button></div>
-        </div>
-        <section className="panel table-panel student-proposals-table-panel"><div className="table-head"><span>Research proposal</span><span>Related concern</span><span>Submitted</span><span>Status</span></div>{filtered.map((proposal) => <button className="table-row submission-row" type="button" key={`${proposal.title}-${proposal.date}`} onClick={() => setSelected(proposal)}><div><b>{proposal.title}</b><small>{proposal.focus}</small></div><span>{proposal.concern}</span><span>{proposal.date}</span><Badge>{proposal.status}</Badge></button>)}{!filtered.length && <div className="student-empty">No proposals match the current filters.</div>}
-          <div className="student-proposal-mobile-list">{filtered.map((proposal) => <button className="student-concern-card student-proposal-mobile-card" type="button" key={`mobile-${proposal.title}-${proposal.date}`} onClick={() => setSelected(proposal)}><span className="section-kicker">Research proposal</span><h2>{proposal.title}</h2><p>{proposal.focus}</p><span className="student-proposal-related">Related concern: {proposal.concern}</span><div><Badge>{proposal.status}</Badge><span className="text-link">View details <ChevronRight size={15} /></span></div></button>)}{!filtered.length && <div className="student-empty">No proposals match the current filters.</div>}</div>
-        </section>
-      </div>
-      {showForm && <Modal title="New research proposal" onClose={() => setShowForm(false)}><span className="section-kicker">Demo proposal</span><h2>Start a research question</h2><label>Research proposal<input value={title} onChange={(event) => setTitle(event.target.value)} placeholder="e.g. Mapping seasonal access routes" autoFocus /></label><label>Related community concern<SubmissionStatusSelect value={concern} onChange={setConcern} options={concerns.map((item) => item.title)} ariaLabel="Select related community concern" /></label><Button onClick={saveDraft}>Save draft</Button></Modal>}
-      {selected && <Modal title={`Proposal details: ${selected.title}`} onClose={() => setSelected(null)}><span className="section-kicker">Proposal details</span><h2>{selected.title}</h2><div className="submission-detail-grid"><div><span>Related concern</span><strong>{selected.concern}</strong></div><div><span>Submitted</span><strong>{selected.date}</strong></div><div><span>Status</span><Badge>{selected.status}</Badge></div><div><span>Research focus</span><strong>{selected.focus}</strong></div></div></Modal>}
-      {toast && <div className="toast"><Check size={17} />{toast}</div>}
-    </Shell>
-  );
 }
-function StudentResearch() {
-  return (
-    <Shell>
-      <div className="workspace-page student-workspace">
-        <div className="page-title"><div><div className="section-kicker">Research workspace</div><h1>My Research</h1><p>Follow collaborations that have reached an accepted or active stage.</p></div></div>
-        {studentResearch.length ? <section className="panel student-research-project"><div className="panel-head"><div><span className="section-kicker">Active collaboration</span><h2>{studentResearch[0].title}</h2></div><span className="progress-value">{studentResearch[0].progress}</span></div><p>{studentResearch[0].focus}</p><div className="project-name"><span><Leaf size={28} /></span><div><h3>{studentResearch[0].community}</h3><p>Current stage: {studentResearch[0].stage}</p></div></div><div className="project-progress-track"><span style={{ width: studentResearch[0].progress }} /></div></section> : <section className="panel matching-empty"><Sprout size={30} /><h2>No active research collaborations</h2><p>Accepted or active projects will appear here.</p></section>}
-      </div>
-    </Shell>
-  );
-}
-const coordinatorResearchers = [
-  {
-    name: "Ren",
-    interests: "Community mapping, water resilience, and climate adaptation",
-    proposals: 2,
-    collaborations: 1,
-  },
-];
-function CoordinatorOverview() {
-  const proposals = getStoredProposals();
-  const pending = proposals.filter((proposal) => ["Submitted", "Under Review"].includes(proposal.status));
-  const reviewed = proposals.filter((proposal) => ["Accepted", "Declined"].includes(proposal.status));
-  return (
-    <Shell>
-      <div className="workspace-page coordinator-workspace">
-        <div className="page-title"><div><div className="section-kicker">University workspace</div><h1>{getGreeting()}</h1><p>Review research proposals and support meaningful community–university collaboration.</p></div><WorkspaceUtilities /></div>
-        <div className="stat-grid coordinator-summary-grid">
-          <Link className="stat-card coordinator-summary-card featured" to="/app/coordinator/proposals" aria-label="View proposals awaiting review">
-            <div className="coordinator-card-top"><span className="coordinator-summary-icon"><ClipboardClock size={22} strokeWidth={1.8} /></span><ChevronRight size={18} /></div>
-            <span>{pending.length}</span>
-            <p>Proposals awaiting review</p>
-            <small>{pending.length} needing coordinator review</small>
-          </Link>
-          <Link className="stat-card coordinator-summary-card" to="/app/coordinator/proposals?status=Reviewed" aria-label="View reviewed research proposals">
-            <div className="coordinator-card-top"><span className="coordinator-summary-icon"><ClipboardCheck size={22} strokeWidth={1.8} /></span><ChevronRight size={18} /></div>
-            <span>{reviewed.length}</span>
-            <p>Research proposals reviewed</p>
-            <small>{reviewed.length} accepted or declined</small>
-          </Link>
-          <Link className="stat-card coordinator-summary-card" to="/app/coordinator/collaborations" aria-label="View active collaborations">
-            <div className="coordinator-card-top"><span className="coordinator-summary-icon"><Network size={22} strokeWidth={1.8} /></span><ChevronRight size={18} /></div>
-            <span>{studentResearch.length}</span>
-            <p>Active collaborations</p>
-            <small>{studentResearch[0]?.title ?? "No active project"} · {studentResearch[0]?.progress ?? "0%"}</small>
-          </Link>
-          <Link className="stat-card coordinator-summary-card" to="/app/coordinator/researchers" aria-label="View university researchers">
-            <div className="coordinator-card-top"><span className="coordinator-summary-icon"><UsersRound size={22} strokeWidth={1.8} /></span><ChevronRight size={18} /></div>
-            <span>{coordinatorResearchers.length}</span>
-            <p>University researchers</p>
-            <small>{coordinatorResearchers.length} participating researcher</small>
-          </Link>
-        </div>
-        <div className="dashboard-grid coordinator-dashboard-grid">
-          <section className="panel concern-panel"><div className="panel-head"><div><span className="section-kicker">Approval queue</span><h2>Pending research proposals</h2></div><Link className="text-link" to="/app/coordinator/proposals">View all <ChevronRight size={16} /></Link></div>{pending.map((proposal) => <div className="concern-row" key={proposal.title}><div className="mini-icon"><ClipboardCheck size={17} /></div><div className="concern-copy"><b>{proposal.title}</b><span>{proposal.concern} · {proposal.researcher}</span></div><Badge>{proposal.status}</Badge></div>)}{!pending.length && <div className="student-empty">No proposals are awaiting review.</div>}</section>
-          <section className="panel progress-panel"><div className="panel-head"><div><span className="section-kicker">Active collaborations</span><h2>{studentResearch[0]?.title ?? "No active collaboration"}</h2></div>{studentResearch[0] && <span className="progress-value">{studentResearch[0].progress}</span>}</div>{studentResearch[0] ? <><p>{studentResearch[0].focus}</p><div className="progress-bar"><span style={{ width: studentResearch[0].progress }} /></div><div className="milestones"><span><i className="done" />{studentResearch[0].stage}</span><span><i />Community feedback</span></div></> : <div className="student-empty">Accepted collaborations will appear here.</div>}</section>
-        </div>
-        <section className="panel coordinator-activity-panel"><div className="panel-head"><div><span className="section-kicker">University research activity</span><h2>Participating researchers and areas</h2></div><Link className="text-link" to="/app/coordinator/researchers">View researchers <ChevronRight size={16} /></Link></div><div className="research-area-list"><span>Community mapping</span><span>Water resilience</span><span>Climate adaptation</span></div></section>
-      </div>
-    </Shell>
-  );
-}
-function CoordinatorProposals() {
-  const [proposals, setProposals] = useState(getStoredProposals);
-  const [query, setQuery] = useState("");
-  const location = useLocation();
-  const initialStatus = new URLSearchParams(location.search).get("status") === "Reviewed" ? "Reviewed" : "All statuses";
-  const [status, setStatus] = useState(initialStatus);
-  const [selected, setSelected] = useState<Proposal | null>(null);
-  const statuses = ["All statuses", "Draft", "Submitted", "Under Review", "Accepted", "Declined", "Reviewed"];
-  const filtered = proposals.filter((proposal) => `${proposal.title} ${proposal.concern} ${proposal.researcher}`.toLowerCase().includes(query.toLowerCase()) && (status === "All statuses" || (status === "Reviewed" ? ["Accepted", "Declined"].includes(proposal.status) : proposal.status === status)));
-  const review = (decision: "Accepted" | "Declined") => {
-    if (!selected || !["Submitted", "Under Review"].includes(selected.status)) return;
-    const next = proposals.map((proposal) => proposal.title === selected.title ? { ...proposal, status: decision } : proposal);
-    setProposals(next);
-    localStorage.setItem("resilia-proposals", JSON.stringify(next));
-    setSelected({ ...selected, status: decision });
+function getCoordinatorPageDependencies(): CoordinatorPageDependencies {
+  return {
+    Shell,
+    WorkspaceUtilities,
+    Badge,
+    Button,
+    Modal,
+    SubmissionStatusSelect,
+    getStoredProposals,
+    getDisplayName,
   };
-  return (
-    <Shell>
-      <div className="workspace-page coordinator-workspace"><div className="page-title"><div><div className="section-kicker">University workspace</div><h1>Research Proposals</h1><p>Review proposals assigned to the coordinator demo workspace.</p></div></div><div className="toolbar student-filters coordinator-filters"><label className="search-field"><Search size={17} /><input value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Search proposals" aria-label="Search proposals" /></label><SubmissionStatusSelect value={status} onChange={setStatus} options={statuses} ariaLabel="Filter proposals by status" /></div><section className="panel table-panel coordinator-proposals-table-panel"><div className="table-head"><span>Proposal</span><span>Researcher</span><span>Related concern</span><span>Status</span></div>{filtered.map((proposal) => <button className="table-row submission-row" type="button" key={proposal.title} onClick={() => setSelected(proposal)}><div><b>{proposal.title}</b><small>{proposal.date}</small></div><span>{proposal.researcher}</span><span>{proposal.concern}</span><Badge>{proposal.status}</Badge></button>)}{!filtered.length && <div className="student-empty">No proposals match the current filters.</div>}<div className="student-proposal-mobile-list">{filtered.map((proposal) => <button className="student-concern-card student-proposal-mobile-card" type="button" key={`mobile-${proposal.title}`} onClick={() => setSelected(proposal)}><span className="section-kicker">Research proposal</span><h2>{proposal.title}</h2><p>{proposal.focus}</p><span className="student-proposal-related">Researcher: {proposal.researcher} · Submitted: {proposal.date}</span><span className="student-proposal-related">Related concern: {proposal.concern}</span><div><Badge>{proposal.status}</Badge><span className="text-link">View details <ChevronRight size={15} /></span></div></button>)}{!filtered.length && <div className="student-empty">No proposals match the current filters.</div>}</div></section></div>
-      {selected && <Modal title={`Proposal details: ${selected.title}`} onClose={() => setSelected(null)}><span className="section-kicker">Proposal review</span><h2>{selected.title}</h2><div className="submission-detail-grid"><div><span>Researcher</span><strong>{selected.researcher}</strong></div><div><span>Related concern</span><strong>{selected.concern}</strong></div><div><span>Submitted</span><strong>{selected.date}</strong></div><div><span>Status</span><Badge>{selected.status}</Badge></div></div>{["Submitted", "Under Review"].includes(selected.status) && <div className="coordinator-review-actions"><Button onClick={() => review("Accepted")}>Accept for university review</Button><button className="btn btn-danger" type="button" onClick={() => review("Declined")}>Decline proposal</button></div>}<p className="modal-note">Coordinator review is a demo university workflow and does not establish community consent or a confirmed partnership.</p></Modal>}
-    </Shell>
-  );
 }
-function CoordinatorCollaborations() {
-  return <Shell><div className="workspace-page coordinator-workspace"><div className="page-title"><div><div className="section-kicker">University workspace</div><h1>Collaborations</h1><p>Monitor accepted or active community–university research work.</p></div></div>{studentResearch.length ? <section className="panel coordinator-collaboration-card"><div className="panel-head"><div><span className="section-kicker">Active collaboration</span><h2>{studentResearch[0].title}</h2></div><span className="progress-value">{studentResearch[0].progress}</span></div><div className="coordinator-collaboration-grid"><div><span>Partner community</span><strong>{studentResearch[0].community}</strong></div><div><span>Research focus</span><strong>{studentResearch[0].focus}</strong></div><div><span>Current stage</span><strong>{studentResearch[0].stage}</strong></div></div><div className="project-progress-track"><span style={{ width: studentResearch[0].progress }} /></div><div className="milestones"><span><i className="done" />Field interviews</span><span><i className="done" />Mapping sprint</span><span><i />Pilot feedback</span></div></section> : <section className="panel matching-empty"><Network size={30} /><h2>No active collaborations</h2><p>Accepted collaborations will appear here.</p></section>}</div></Shell>;
+function getAdministratorPageDependencies(): AdministratorPageDependencies {
+  return {
+    Shell,
+    WorkspaceUtilities,
+    Badge,
+    Modal,
+    SubmissionStatusSelect,
+    getStored,
+    getStoredProposals,
+    getDisplayName,
+  };
 }
-function CoordinatorResearchers() {
-  return <Shell><div className="workspace-page coordinator-workspace"><div className="page-title"><div><div className="section-kicker">University workspace</div><h1>University Researchers</h1><p>Demo records affiliated with this coordinator workspace.</p></div></div><section className="coordinator-researchers-grid">{coordinatorResearchers.map((researcher) => <article className="student-concern-card" key={researcher.name}><span className="section-kicker">Demo researcher</span><h2>{researcher.name}</h2><p>{researcher.interests}</p><div className="coordinator-researcher-stats"><span><b>{researcher.proposals}</b> related proposals</span><span><b>{researcher.collaborations}</b> active collaboration</span></div></article>)}</section></div></Shell>;
-}
-function Submissions() {
-  const concerns = getStored();
-  const [status, setStatus] = useState<SubmissionStatus>("All statuses");
-  const [selectedConcern, setSelectedConcern] = useState<Concern | null>(null);
-  const filteredConcerns =
-    status === "All statuses"
-      ? concerns
-      : concerns.filter((concern) => concern.status === status);
-  return (
-    <Shell>
-      <div className="workspace-page submissions-page">
-        <div className="page-title">
-          <div>
-            <div className="section-kicker">Barangay workspace</div>
-            <h1>My submissions</h1>
-            <p>Keep the story and status of each concern visible.</p>
-          </div>
-          <div className="workspace-heading-actions">
-            <SubmissionStatusSelect
-              value={status}
-              onChange={(value) => setStatus(value as SubmissionStatus)}
-            />
-          </div>
-        </div>
-        <section className="panel table-panel submissions-table-panel">
-          <div className="table-head">
-            <span>Concern</span>
-            <span>Location</span>
-            <span>Submitted</span>
-            <span>Status</span>
-          </div>
-          {filteredConcerns.map((c) => (
-            <button
-              className="table-row submission-row"
-              type="button"
-              key={c.title}
-              onClick={() => setSelectedConcern(c)}
-              aria-label={`View details for ${c.title}`}
-            >
-              <div>
-                <b>{c.title}</b>
-                <small>{c.category}</small>
-              </div>
-              <span>{c.location}</span>
-              <span>{c.date}</span>
-              <Badge>{c.status}</Badge>
-            </button>
-          ))}
-          {!filteredConcerns.length && (
-            <div className="submission-empty">
-              <strong>No submissions found</strong>
-              <span>Try another status filter.</span>
-            </div>
-          )}
-          <div className="submission-mobile-list" aria-label="Submissions">
-            {filteredConcerns.map((c) => (
-              <button
-                className="submission-mobile-card"
-                type="button"
-                key={`mobile-${c.title}`}
-                onClick={() => setSelectedConcern(c)}
-                aria-label={`View details for ${c.title}`}
-              >
-                <div className="submission-mobile-card-top">
-                  <strong>{c.title}</strong>
-                  <Badge>{c.status}</Badge>
-                </div>
-                <span className="submission-mobile-category">{c.category}</span>
-                <span className="submission-mobile-location"><MapPin size={17} aria-hidden="true" />{c.location}</span>
-                <ChevronRight className="submission-mobile-chevron" size={22} aria-hidden="true" />
-              </button>
-            ))}
-            {!filteredConcerns.length && (
-              <div className="submission-empty submission-mobile-empty">
-                <strong>No submissions found</strong>
-                <span>Try another status filter.</span>
-              </div>
-            )}
-          </div>
-          <div className="submission-mobile-count">Showing {filteredConcerns.length} of {concerns.length} submissions</div>
-        </section>
-      </div>
-      {selectedConcern && (
-        <Modal
-          title={`Submission details: ${selectedConcern.title}`}
-          onClose={() => setSelectedConcern(null)}
-        >
-          <span className="section-kicker">Submission details</span>
-          <h2>{selectedConcern.title}</h2>
-          <div className="submission-detail-grid">
-            <div>
-              <span>Category</span>
-              <strong>{selectedConcern.category}</strong>
-            </div>
-            <div>
-              <span>Location</span>
-              <strong>{selectedConcern.location}</strong>
-            </div>
-            <div>
-              <span>Submitted</span>
-              <strong>{selectedConcern.date}</strong>
-            </div>
-            <div>
-              <span>Status</span>
-              <Badge>{selectedConcern.status}</Badge>
-            </div>
-          </div>
-        </Modal>
-      )}
-    </Shell>
-  );
-}
-const matchingConnections: Record<string, { field: string; detail: string }> = {
-  Flooding: {
-    field: "Community flood mapping and early warning",
-    detail: "A demonstration connection for research on drainage, mapping, and local preparedness.",
-  },
-  "Water Shortages": {
-    field: "Water management and local infrastructure",
-    detail: "A demonstration connection for research on reliable access, conservation, and community water systems.",
-  },
-  Drought: {
-    field: "Climate-smart agriculture and water conservation",
-    detail: "A demonstration connection for research on crop resilience, soil conditions, and adaptation practices.",
-  },
-};
-function MatchingPreview() {
-  const concerns = getStored();
-  const eligible = concerns.filter((concern) =>
-    ["Matching", "In Research"].includes(concern.status),
-  );
-  const [selectedTitle, setSelectedTitle] = useState(eligible[0]?.title ?? "");
-  const selected = eligible.find((concern) => concern.title === selectedTitle);
-  const connection = selected
-    ? matchingConnections[selected.category] ?? {
-        field: "Community resilience research",
-        detail: "A demonstration connection for exploring research questions related to this concern.",
-      }
-    : null;
-  return (
-    <Shell>
-      <div className="workspace-page matching-preview-page">
-        <div className="page-title">
-          <div>
-            <div className="section-kicker">Barangay workspace</div>
-            <h1>Matching Preview</h1>
-            <p>
-              Reviewed concerns can be explored alongside relevant research areas.
-            </p>
-          </div>
-        </div>
-        <div className="matching-layout">
-          <section className="panel matching-concerns-panel">
-            <div className="panel-head">
-              <div>
-                <span className="section-kicker">Community concerns</span>
-                <h2>Choose a reviewed concern</h2>
-              </div>
-            </div>
-            <div className="matching-concern-list">
-              {concerns.map((concern) => {
-                const isEligible = ["Matching", "In Research"].includes(
-                  concern.status,
-                );
-                return (
-                  <button
-                    className={`matching-concern-option ${
-                      selectedTitle === concern.title ? "active" : ""
-                    }`}
-                    type="button"
-                    key={concern.title}
-                    disabled={!isEligible}
-                    onClick={() => setSelectedTitle(concern.title)}
-                  >
-                    <span className="matching-concern-copy">
-                      <b>{concern.title}</b>
-                      <small>{concern.location}</small>
-                    </span>
-                    <Badge>{concern.status}</Badge>
-                  </button>
-                );
-              })}
-            </div>
-          </section>
-          <section className="panel matching-detail-panel">
-            {selected && connection ? (
-              <>
-                <span className="section-kicker">Demonstration preview</span>
-                <h2>{selected.title}</h2>
-                <p className="muted">
-                  This preview is illustrative and does not represent live AI
-                  matching or a confirmed researcher recommendation.
-                </p>
-                <div className="matching-connection">
-                  <span className="matching-connection-icon">
-                    <Network size={25} />
-                  </span>
-                  <div>
-                    <span className="section-kicker">Potential research connection</span>
-                    <h3>{connection.field}</h3>
-                    <p>{connection.detail}</p>
-                  </div>
-                </div>
-              </>
-            ) : (
-              <div className="matching-empty">
-                <Network size={30} />
-                <h2>No matching preview available</h2>
-                <p>
-                  A concern must be reviewed before it can appear in this
-                  demonstration preview.
-                </p>
-              </div>
-            )}
-          </section>
-        </div>
-      </div>
-    </Shell>
-  );
+function getBarangayPageDependencies(): BarangayPageDependencies {
+  return {
+    Shell,
+    WorkspaceUtilities,
+    Button,
+    Badge,
+    Modal,
+    SubmissionStatusSelect,
+    DashboardFilter,
+    getStored,
+    getDisplayName,
+  };
 }
 function App() {
   const { pathname: path } = useLocation();
@@ -2653,18 +1379,18 @@ function App() {
   if (path === "/login") return <Login />;
   if (path.startsWith("/app") && !activeRole) return <Navigate to="/login" replace />;
   if (path === "/app/account" || path === "/app/settings") return <AccountPage />;
-  if (isBarangay && path.startsWith("/app/submissions")) return <Submissions />;
-  if (isBarangay && path.startsWith("/app/matching")) return <MatchingPreview />;
-  if (isStudent && path.startsWith("/app/explore")) return <ExploreConcerns />;
-  if (isStudent && path.startsWith("/app/proposals")) return <StudentProposals />;
-  if (isStudent && path.startsWith("/app/research")) return <StudentResearch />;
-  if (isCoordinator && path.startsWith("/app/coordinator/proposals")) return <CoordinatorProposals />;
-  if (isCoordinator && path.startsWith("/app/coordinator/collaborations")) return <CoordinatorCollaborations />;
-  if (isCoordinator && path.startsWith("/app/coordinator/researchers")) return <CoordinatorResearchers />;
-  if (isAdmin && path.startsWith("/app/admin/users")) return <AdminUsers />;
-  if (isAdmin && path.startsWith("/app/admin/submissions")) return <AdminSubmissions />;
-  if (isAdmin && path.startsWith("/app/admin/projects")) return <AdminProjects />;
-  if (isAdmin && path.startsWith("/app/admin/")) return <AdminOverview />;
+  if (isBarangay && path.startsWith("/app/submissions")) return <ConcernSubmissions dependencies={getBarangayPageDependencies()} />;
+  if (isBarangay && path.startsWith("/app/matching")) return <BarangayMatchingPreview dependencies={getBarangayPageDependencies()} />;
+  if (isStudent && path.startsWith("/app/explore")) return <ExploreConcerns dependencies={getStudentPageDependencies()} />;
+  if (isStudent && path.startsWith("/app/proposals")) return <StudentProposals dependencies={getStudentPageDependencies()} />;
+  if (isStudent && path.startsWith("/app/research")) return <StudentResearch dependencies={getStudentPageDependencies()} />;
+  if (isCoordinator && path.startsWith("/app/coordinator/proposals")) return <ResearchProposals dependencies={getCoordinatorPageDependencies()} />;
+  if (isCoordinator && path.startsWith("/app/coordinator/collaborations")) return <Collaborations dependencies={getCoordinatorPageDependencies()} />;
+  if (isCoordinator && path.startsWith("/app/coordinator/researchers")) return <Researchers dependencies={getCoordinatorPageDependencies()} />;
+  if (isAdmin && path.startsWith("/app/admin/users")) return <UserManagement dependencies={getAdministratorPageDependencies()} />;
+  if (isAdmin && path.startsWith("/app/admin/submissions")) return <SubmissionManagement dependencies={getAdministratorPageDependencies()} />;
+  if (isAdmin && path.startsWith("/app/admin/projects")) return <ProjectManagement dependencies={getAdministratorPageDependencies()} />;
+  if (isAdmin && path.startsWith("/app/admin/")) return <AdministratorOverview dependencies={getAdministratorPageDependencies()} />;
   return <Dashboard />;
 }
 function PlatformFeatureSection() {
@@ -2732,13 +1458,6 @@ function PlatformFeatureSection() {
     </>
   );
 }
-setTimeout(() => {
-  const shell = document.querySelector<HTMLElement>(".feature-shell");
-  if (shell && !shell.dataset.platformReady) {
-    shell.dataset.platformReady = "true";
-    createRoot(shell).render(<PlatformFeatureSection />);
-  }
-}, 0);
 function PlatformFeatureSectionReference() {
   const reduce = useReducedMotion();
   const items = [
@@ -2803,13 +1522,6 @@ function PlatformFeatureSectionReference() {
     </>
   );
 }
-setTimeout(() => {
-  const shell = document.querySelector<HTMLElement>(".feature-shell");
-  if (shell && !shell.dataset.platformReferenceReady) {
-    shell.dataset.platformReferenceReady = "true";
-    createRoot(shell).render(<PlatformFeatureSectionReference />);
-  }
-}, 40);
 function ChallengeEditorial() {
   const reduce = useReducedMotion();
   const [active, setActive] = useState(0);
@@ -2915,7 +1627,7 @@ function ChallengeEditorial() {
     </div>
   );
 }
-setTimeout(() => {
+function mountChallengeEditorial() {
   const grid = document.querySelector<HTMLElement>(
     ".challenges .challenge-grid",
   );
@@ -2923,8 +1635,8 @@ setTimeout(() => {
     grid.dataset.editorialReady = "true";
     createRoot(grid).render(<ChallengeEditorial />);
   }
-}, 50);
-setTimeout(() => {
+}
+function normalizeChallengeRows() {
   const heading = document.querySelector<HTMLElement>(
     ".challenges .section-heading h2",
   );
@@ -2945,8 +1657,8 @@ setTimeout(() => {
     description.before(row);
     row.append(description, arrow);
   });
-}, 60);
-setTimeout(() => {
+}
+function observeChallengeRows() {
   const items = document.querySelector(".challenge-items");
   if (!items) return;
   const normalize = () => {
@@ -2964,11 +1676,10 @@ setTimeout(() => {
     });
   };
   normalize();
-  new MutationObserver(normalize).observe(items, {
-    childList: true,
-    subtree: true,
-  });
-}, 90);
+  const observer = new MutationObserver(normalize);
+  observer.observe(items, { childList: true, subtree: true });
+  return () => observer.disconnect();
+}
 function ChallengeEditorialFixed() {
   const reduce = useReducedMotion();
   const [active, setActive] = useState(0);
@@ -3098,7 +1809,7 @@ function ChallengeEditorialFixed() {
     </div>
   );
 }
-setTimeout(() => {
+function mountChallengeEditorialFinal() {
   const grid = document.querySelector<HTMLElement>(
     ".challenges .challenge-grid",
   );
@@ -3106,8 +1817,8 @@ setTimeout(() => {
     grid.dataset.editorialFinalReady = "true";
     createRoot(grid).render(<ChallengeEditorialFixed />);
   }
-}, 140);
-setTimeout(() => {
+}
+function updateFooterLogo() {
   const logo = document.querySelector<HTMLElement>(
     ".closing-composition .footer-brand .logo",
   );
@@ -3116,13 +1827,13 @@ setTimeout(() => {
     logo.classList.add("footer-image-logo");
     logo.innerHTML = `<img class="footer-full-logo" src="${footerLogo}" alt="RESILIA" />`;
   }
-}, 180);
-setTimeout(() => {
+}
+function updateHeroEyebrow() {
   const eyebrow = document.querySelector<HTMLElement>(".hero .eyebrow");
   if (eyebrow)
     eyebrow.innerHTML =
       '<span class="eyebrow-dot"></span> A space for shared climate action';
-}, 200);
+}
 setTimeout(() => {
   const badge = document.querySelector<HTMLElement>(".login-side .eyebrow");
   if (badge) badge.innerHTML = '<span class="eyebrow-dot"></span> Demo Mode';

@@ -9,6 +9,7 @@
 @import "./components/cards.css";
 @import "./components/forms.css";
 @import "./components/tables.css";
+@import "./components/mobile-records.css";
 @import "./components/dropdowns.css";
 @import "./components/modals.css";
 @import "./pages/barangay.css";
