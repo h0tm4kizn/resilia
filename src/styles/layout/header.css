@@ -200,3 +200,5 @@
 .workspace-heading-actions .header-actions { gap: 16px; }
 
 .mobile-workspace-header { display: none; }
+
+.app-menu { display: none; }

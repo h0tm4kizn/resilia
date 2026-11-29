@@ -41,3 +41,30 @@
   max-width: none;
   margin: 0;
 }
+
+.workspace-page .page-title { margin-bottom: 24px; }
+
+.page-title {
+  display: flex;
+  justify-content: space-between;
+  align-items: end;
+  margin-bottom: 35px;
+}
+
+.page-title h1 {
+  font-size: 38px;
+  letter-spacing: -0.06em;
+  margin: 7px 0 3px;
+  color: var(--forest);
+}
+
+.page-title h1 span {
+  font-size: 22px;
+  color: var(--gold);
+}
+
+.page-title p {
+  color: var(--muted);
+  margin: 0;
+  font-size: 13px;
+}

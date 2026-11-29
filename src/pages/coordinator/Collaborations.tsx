@@ -1,0 +1,7 @@
+import { Network } from "lucide-react";
+import { studentResearch } from "../../data/demo";
+import type { CoordinatorPageProps } from "./types";
+
+export default function Collaborations({ dependencies: { Shell } }: CoordinatorPageProps) {
+  return <Shell><div className="workspace-page coordinator-workspace"><div className="page-title"><div><div className="section-kicker">University workspace</div><h1>Collaborations</h1><p>Monitor accepted or active community–university research work.</p></div></div>{studentResearch.length ? <section className="panel coordinator-collaboration-card"><div className="panel-head"><div><span className="section-kicker">Active collaboration</span><h2>{studentResearch[0].title}</h2></div><span className="progress-value">{studentResearch[0].progress}</span></div><div className="coordinator-collaboration-grid"><div><span>Partner community</span><strong>{studentResearch[0].community}</strong></div><div><span>Research focus</span><strong>{studentResearch[0].focus}</strong></div><div><span>Current stage</span><strong>{studentResearch[0].stage}</strong></div></div><div className="project-progress-track"><span style={{ width: studentResearch[0].progress }} /></div><div className="milestones"><span><i className="done" />Field interviews</span><span><i className="done" />Mapping sprint</span><span><i />Pilot feedback</span></div></section> : <section className="panel matching-empty"><Network size={30} /><h2>No active collaborations</h2><p>Accepted collaborations will appear here.</p></section>}</div></Shell>;
+}
