@@ -12,6 +12,7 @@ export type ButtonComponent = ComponentType<{
 }>;
 export type ModalComponent = ComponentType<{
   children: ReactNode;
+  className?: string;
   dirty?: boolean;
   onClose: () => void;
   title: string;

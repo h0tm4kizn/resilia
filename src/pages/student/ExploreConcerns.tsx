@@ -3,11 +3,12 @@ import { Link } from "react-router-dom";
 import { ChevronRight, Search } from "lucide-react";
 import type { Concern } from "../../types/domain";
 import ConcernDetails from "./ConcernDetails";
+import { isResearchEligible } from "../../services/matchingService";
 import type { StudentPageProps } from "./types";
 
 export default function ExploreConcerns({ dependencies }: StudentPageProps) {
   const { Shell, SubmissionStatusSelect, getStored } = dependencies;
-  const eligible = getStored().filter((concern) => ["Matching", "In Research"].includes(concern.status));
+  const eligible = getStored().filter(isResearchEligible);
   const [query, setQuery] = useState("");
   const [category, setCategory] = useState("All categories");
   const [selected, setSelected] = useState<Concern | null>(null);

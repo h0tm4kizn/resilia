@@ -27,7 +27,16 @@ export type SidebarProps = {
   onLogout: () => void;
 };
 
-export type CoordinatorResearcher = { name: string; interests: string };
+export type CoordinatorResearcher = {
+  id?: string;
+  name: string;
+  interests: string;
+  expertiseTags?: string[];
+  specialization?: string;
+  universityId?: string;
+  universityName?: string;
+  location?: string;
+};
 
 export type WorkspaceUtilitiesProps = {
   role: Role;
@@ -35,6 +44,7 @@ export type WorkspaceUtilitiesProps = {
   concerns: Concern[];
   proposals: Proposal[];
   coordinatorResearchers: CoordinatorResearcher[];
+  workflowNotifications?: WorkspaceNotification[];
   notificationsEnabled: boolean;
   readIds: string[];
   onRead: (id: string) => void;

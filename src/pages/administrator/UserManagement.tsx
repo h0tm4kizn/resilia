@@ -1,25 +1,16 @@
 import { useState } from "react";
 import { ChevronRight, Search } from "lucide-react";
-import { roles } from "../../data/demo";
+import { demoUsers, roles } from "../../data/demo";
 import type { AdminUser } from "../../types/domain";
 import type { AdministratorPageProps } from "./types";
-
-function getAdminUsers(getDisplayName: () => string): AdminUser[] {
-  return [
-    { id: "barangay-demo", name: getDisplayName(), role: "Barangay Representative", status: "Active", detail: "Demo community workspace account." },
-    { id: "student-demo", name: "Demo Student", role: "Student / Researcher", status: "Active", detail: "Demo research workspace account." },
-    { id: "coordinator-demo", name: "Demo Coordinator", role: "University Coordinator", status: "Active", detail: "Demo university coordination account." },
-    { id: "administrator-demo", name: "Demo Administrator", role: "Platform Administrator", status: "Active", detail: "Demo platform oversight account." },
-  ];
-}
 
 function UserDetails({ user, dependencies: { Modal, Badge }, onClose }: { user: AdminUser; dependencies: AdministratorPageProps["dependencies"]; onClose: () => void }) {
   return <Modal title={`User details: ${user.name}`} onClose={onClose}><span className="section-kicker">Demo account</span><h2>{user.name}</h2><div className="submission-detail-grid"><div><span>Role</span><strong>{user.role}</strong></div><div><span>Account status</span><Badge>{user.status}</Badge></div></div><p className="modal-note">{user.detail} This record is part of the frontend-only RESILIA demonstration.</p></Modal>;
 }
 
 export default function UserManagement({ dependencies }: AdministratorPageProps) {
-  const { Shell, SubmissionStatusSelect, Badge, Modal, getDisplayName } = dependencies;
-  const users = getAdminUsers(getDisplayName);
+  const { Shell, SubmissionStatusSelect, Badge, Modal } = dependencies;
+  const users = demoUsers;
   const [query, setQuery] = useState("");
   const [role, setRole] = useState("All roles");
   const [selected, setSelected] = useState<AdminUser | null>(null);

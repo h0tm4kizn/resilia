@@ -122,10 +122,23 @@
 
 .project-progress-card,
 .activity-card { min-height: 0; }
+.project-progress-card .dashboard-card-heading { align-items: flex-start; }
 .project-percent { color: var(--terra); font-size: 28px; }
+.project-progress-card__project { display: flex; align-items: flex-start; gap: 12px; min-width: 0; margin-top: 18px; }
+.project-progress-card__project > div { min-width: 0; }
+.project-progress-card__project h3 { margin: 0; color: var(--forest); font-size: 18px; line-height: 1.2; }
+.project-progress-card__project p { margin: 4px 0 0; color: #586961; font-size: 13px; line-height: 1.45; }
+.project-progress-card .project-progress-track { height: 8px; margin-top: 18px; overflow: hidden; border-radius: 999px; background: #e8e5de; }
+.project-progress-card .project-progress-track span { display: block; height: 100%; border-radius: inherit; background: linear-gradient(90deg, #4ca84b, #a9cf5d); }
 .project-milestones { display: grid; gap: 10px; margin-top: 18px; color: #526159; font-size: 13px; }
 .project-milestones span { display: flex; align-items: center; gap: 8px; }
 .project-milestones svg { padding: 2px; border-radius: 50%; background: #3ca247; color: white; }
+.project-name-icon { display: grid; place-items: center; width: 38px; height: 38px; flex: 0 0 38px; border-radius: 11px; background: #e7f5c8; color: #4d9439; }
+.project-name-icon svg { width: 20px; height: 20px; }
+.project-milestones .completed { color: var(--forest); }
+.dashboard-empty-state { padding: 20px 0; color: var(--muted); font-size: 13px; }
+.status-bar .rejected { background: #d97867; }
+.status-legend .rejected { background: #d97867; }
 .project-milestones i { width: 16px; height: 16px; border: 2px solid #b7b9ad; border-radius: 50%; }
 .activity-card .dashboard-card-heading a { display: flex; align-items: center; gap: 5px; color: var(--forest); font-size: 13px; font-weight: 700; }
 .activity-row { display: flex; align-items: center; gap: 14px; padding: 12px 0; border-top: 1px solid #e9e3d9; }
@@ -157,6 +170,11 @@
 .matching-connection-icon { display: grid; place-items: center; width: 48px; height: 48px; flex: 0 0 48px; border-radius: 14px; background: var(--forest); color: var(--cream); }
 .matching-connection h3 { margin: 6px 0 5px; color: var(--forest); font-size: 18px; }
 .matching-connection p { margin: 0; color: #526159; font-size: 13px; line-height: 1.55; }
+.matching-related-panel { margin-top: 18px; padding: 18px; border: 1px solid #dce8cf; border-radius: 15px; background: #fafcf5; }
+.matching-related-panel h3 { margin: 7px 0 4px; color: var(--forest); font-size: 18px; }
+.matching-related-panel p { margin: 0 0 12px; color: var(--muted); font-size: 12px; line-height: 1.5; }
+.matching-related-panel label { display: block; margin: 14px 0 10px; color: var(--forest); font-size: 11px; font-weight: 700; }
+.matching-related-panel textarea { box-sizing: border-box; display: block; width: 100%; min-height: 80px; margin-top: 7px; padding: 10px; border: 1px solid var(--workspace-border); border-radius: 9px; resize: vertical; font: inherit; font-size: 12px; }
 
 @media (max-width: 1100px) {
   .project-highlight,

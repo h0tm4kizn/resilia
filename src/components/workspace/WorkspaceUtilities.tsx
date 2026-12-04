@@ -3,7 +3,7 @@ import { Bell, Search } from "lucide-react";
 import type { WorkspaceNotification, WorkspaceSearchResult } from "../../types/domain";
 import type { WorkspaceUtilitiesProps } from "./types";
 
-export default function WorkspaceUtilities({ role, initials, concerns, proposals, coordinatorResearchers, notificationsEnabled, readIds, onRead, onMarkAllRead, onNavigate }: WorkspaceUtilitiesProps) {
+export default function WorkspaceUtilities({ role, initials, concerns, proposals, coordinatorResearchers, workflowNotifications = [], notificationsEnabled, readIds, onRead, onMarkAllRead, onNavigate }: WorkspaceUtilitiesProps) {
   const [searchOpen, setSearchOpen] = useState(false);
   const [notificationOpen, setNotificationOpen] = useState(false);
   const [query, setQuery] = useState("");
@@ -21,7 +21,7 @@ export default function WorkspaceUtilities({ role, initials, concerns, proposals
       : role.startsWith("University")
         ? proposals.filter((proposal) => ["Submitted", "Under Review"].includes(proposal.status)).map((proposal) => ({ id: `review-${proposal.title}`, text: `${proposal.title} needs coordinator review.`, meta: proposal.date, to: "/app/coordinator/proposals" }))
         : concerns.slice(0, 3).map((concern) => ({ id: `admin-${concern.id}`, text: `New platform record: ${concern.title}.`, meta: concern.date, to: "/app/admin/submissions" }));
-  const notifications = notificationsEnabled ? generatedNotifications : [];
+  const notifications = notificationsEnabled ? [...workflowNotifications, ...generatedNotifications.filter((notification) => !workflowNotifications.some((item) => item.id === notification.id))] : [];
   const unread = notifications.filter((notification) => !readIds.includes(notification.id));
   const visibleResults = query.trim() ? searchResults.filter((result) => `${result.title} ${result.meta} ${result.type}`.toLowerCase().includes(query.toLowerCase())).slice(0, 6) : [];
   const closeMenus = () => { setSearchOpen(false); setNotificationOpen(false); };

@@ -63,6 +63,8 @@
   color: var(--gold);
 }
 
+.page-title h1 > svg { color: var(--gold); }
+
 .page-title p {
   color: var(--muted);
   margin: 0;

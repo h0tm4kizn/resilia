@@ -506,6 +506,7 @@ h2 em {
   border-bottom: 1px solid #59735e;
   align-items: start;
 }
+.feature-row-link { display: contents; color: inherit; }
 .feature-row span {
   color: var(--lime);
   font-size: 12px;

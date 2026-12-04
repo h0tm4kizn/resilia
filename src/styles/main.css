@@ -12,11 +12,13 @@
 @import "./components/mobile-records.css";
 @import "./components/dropdowns.css";
 @import "./components/modals.css";
+@import "./components/matching.css";
 @import "./pages/barangay.css";
 @import "./pages/student.css";
 @import "./pages/coordinator.css";
 @import "./pages/administrator.css";
 @import "./pages/account.css";
 @import "./pages/landing.css";
+@import "./pages/public.css";
 @import "../styles.css";
 @import "./pages/login.css";

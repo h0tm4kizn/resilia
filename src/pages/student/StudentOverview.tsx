@@ -3,12 +3,13 @@ import { Link } from "react-router-dom";
 import { ClipboardCheck, ChevronRight, CloudRain, FileText, Handshake, Search } from "lucide-react";
 import { studentResearch } from "../../data/demo";
 import type { Concern } from "../../types/domain";
-import { getGreeting } from "../../utils/greeting";
+import { useGreeting } from "../../utils/greeting";
 import ConcernDetails from "./ConcernDetails";
 import type { StudentPageProps } from "./types";
 
 export default function StudentOverview({ dependencies }: StudentPageProps) {
   const { Shell, WorkspaceUtilities, getStored, getStoredProposals, getDisplayName } = dependencies;
+  const greeting = useGreeting(getDisplayName());
   const concerns = getStored();
   const proposals = getStoredProposals();
   const underReview = proposals.filter((proposal) => proposal.status === "Under Review");
@@ -20,7 +21,7 @@ export default function StudentOverview({ dependencies }: StudentPageProps) {
         <div className="page-title">
           <div>
             <div className="section-kicker">Research workspace</div>
-            <h1>{getGreeting(getDisplayName())}</h1>
+            <h1>{greeting}</h1>
             <p>Explore community challenges and turn research into meaningful collaboration.</p>
           </div>
           <WorkspaceUtilities />

@@ -1,6 +1,16 @@
 import type { Role } from "../types/domain";
 
 const pageNames: Array<[string, string]> = [
+  ["/features/community-submissions", "Community Submissions"],
+  ["/features/matching-preview", "Matching Preview"],
+  ["/features/research-workspace", "Research Workspace"],
+  ["/features/accessibility", "Accessible by Design"],
+  ["/communities/share-a-concern", "Share a Concern"],
+  ["/communities/participation", "Community Participation"],
+  ["/communities/accessibility", "Community Accessibility"],
+  ["/universities/collaboration", "Research Collaboration"],
+  ["/universities/researcher-matching", "Researcher Matching"],
+  ["/universities/project-monitoring", "Project Monitoring"],
   ["/app/submissions", "My Submissions"],
   ["/app/matching", "Matching Preview"],
   ["/app/explore", "Explore Concerns"],

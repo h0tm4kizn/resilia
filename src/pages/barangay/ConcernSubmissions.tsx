@@ -2,6 +2,7 @@ import { useState } from "react";
 import { ChevronRight, MapPin } from "lucide-react";
 import type { Concern } from "../../types/domain";
 import type { BarangayPageProps } from "./types";
+import { getActiveDemoUser } from "../../services/demoStore";
 
 function SubmissionDetails({ concern, dependencies: { Modal, Badge }, onClose }: { concern: Concern; dependencies: BarangayPageProps["dependencies"]; onClose: () => void }) {
   return <Modal title={`Submission details: ${concern.title}`} onClose={onClose}><span className="section-kicker">Submission details</span><h2>{concern.title}</h2><div className="submission-detail-grid"><div><span>Category</span><strong>{concern.category}</strong></div><div><span>Location</span><strong>{concern.location}</strong></div><div><span>Submitted</span><strong>{concern.date}</strong></div><div><span>Status</span><Badge>{concern.status}</Badge></div></div></Modal>;
@@ -9,7 +10,8 @@ function SubmissionDetails({ concern, dependencies: { Modal, Badge }, onClose }:
 
 export default function ConcernSubmissions({ dependencies }: BarangayPageProps) {
   const { Shell, SubmissionStatusSelect, Modal, Badge, getStored } = dependencies;
-  const concerns = getStored();
+  const activeUser = getActiveDemoUser();
+  const concerns = getStored().filter((concern) => !concern.submittedBy || concern.submittedBy === activeUser?.id);
   const [status, setStatus] = useState("All statuses");
   const [selectedConcern, setSelectedConcern] = useState<Concern | null>(null);
   const filteredConcerns = status === "All statuses" ? concerns : concerns.filter((concern) => concern.status === status);

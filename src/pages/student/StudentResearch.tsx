@@ -1,14 +1,20 @@
-import { Leaf, Sprout } from "lucide-react";
-import { studentResearch } from "../../data/demo";
+import { useState } from "react";
+import { Sprout } from "lucide-react";
+import { demoUniversities, demoUsers } from "../../data/demo";
+import { getCollaborationProgress, getCollaborations } from "../../services/collaborationStore";
+import { getDisplayName } from "../../services/demoStore";
+import type { ResearchCollaboration } from "../../types/domain";
+import ResearchCollaborationCard from "./ResearchCollaborationCard";
 import type { StudentPageProps } from "./types";
 
-export default function StudentResearch({ dependencies: { Shell } }: StudentPageProps) {
-  return (
-    <Shell>
-      <div className="workspace-page student-workspace">
-        <div className="page-title"><div><div className="section-kicker">Research workspace</div><h1>My Research</h1><p>Follow collaborations that have reached an accepted or active stage.</p></div></div>
-        {studentResearch.length ? <section className="panel student-research-project"><div className="panel-head"><div><span className="section-kicker">Active collaboration</span><h2>{studentResearch[0].title}</h2></div><span className="progress-value">{studentResearch[0].progress}</span></div><p>{studentResearch[0].focus}</p><div className="project-name"><span><Leaf size={28} /></span><div><h3>{studentResearch[0].community}</h3><p>Current stage: {studentResearch[0].stage}</p></div></div><div className="project-progress-track"><span style={{ width: studentResearch[0].progress }} /></div></section> : <section className="panel matching-empty"><Sprout size={30} /><h2>No active research collaborations</h2><p>Accepted or active projects will appear here.</p></section>}
-      </div>
-    </Shell>
-  );
+export default function StudentResearch({ dependencies }: StudentPageProps) {
+  const { Shell, Badge, Modal } = dependencies;
+  const [selected, setSelected] = useState<ResearchCollaboration | null>(null);
+  const currentUser = demoUsers.find((user) => user.name === getDisplayName() && user.role === "Student / Researcher");
+  const collaborations = getCollaborations().filter((collaboration) => !currentUser || collaboration.researcherIds.includes(currentUser.id));
+  const leadResearcher = demoUsers.find((user) => user.id === selected?.leadResearcherId);
+  const leadUniversity = demoUniversities.find((university) => university.id === leadResearcher?.universityId);
+  const participatingResearchers = selected?.researcherIds.map((id) => demoUsers.find((user) => user.id === id)?.name).filter(Boolean).join(" · ");
+  const participatingUniversities = selected?.universityIds.map((id) => demoUniversities.find((university) => university.id === id)?.name).filter(Boolean).join(" · ");
+  return <Shell><div className="workspace-page student-workspace"><div className="page-title"><div><div className="section-kicker">Research workspace</div><h1>My Research</h1><p>Follow collaborations, milestones, and community-facing updates in this demo workspace.</p></div></div>{collaborations.length ? <div className="student-research-grid">{collaborations.map((collaboration) => <ResearchCollaborationCard key={collaboration.id} collaboration={collaboration} Badge={Badge} onViewDetails={() => setSelected(collaboration)} />)}</div> : <section className="panel matching-empty"><Sprout size={30} /><h2>No active research collaborations</h2><p>Accepted or active projects will appear here.</p></section>}</div>{selected && <Modal className="research-detail-modal" title={`Collaboration details: ${selected.title}`} onClose={() => setSelected(null)}><div className="research-detail-modal__content" tabIndex={0}><div className="research-detail-modal__header"><span className="section-kicker">Community concern</span><h2>{selected.title}</h2><p>{selected.communityNeeds}</p></div><section className="research-detail-section"><span className="section-kicker">Project overview</span><div className="submission-detail-grid"><div><span>Location</span><strong>{selected.location}</strong></div><div><span>Concern category</span><strong>{selected.category}</strong></div><div><span>Research progress</span><strong>{getCollaborationProgress(selected)}%</strong></div><div><span>Implementation status</span><strong>{selected.implementationStatus}</strong></div></div></section><section className="research-detail-section"><span className="section-kicker">Research team</span><div className="submission-detail-grid"><div><span>Lead researcher</span><strong>{leadResearcher?.name ?? "Unassigned"}</strong></div><div><span>University affiliation</span><strong>{leadUniversity?.name ?? "Unassigned"}</strong></div><div><span>Researchers</span><strong>{participatingResearchers || "No additional researchers"}</strong></div><div><span>Universities</span><strong>{participatingUniversities || "No participating universities"}</strong></div></div></section><section className="research-detail-section"><div className="research-detail-section-heading"><span className="section-kicker">Milestones</span><strong>{selected.milestones.filter((milestone) => milestone.status === "Completed").length}/{selected.milestones.length} complete</strong></div><div className="research-detail-milestones">{selected.milestones.map((milestone) => <div className="research-detail-milestone" key={milestone.id}><div><b>{milestone.title}</b><span>{milestone.description}</span></div><Badge>{milestone.status}</Badge></div>)}</div></section><section className="research-detail-section"><span className="section-kicker">Research outcomes</span><p className="modal-note">{selected.expectedDeliverables}</p><p className="modal-note">Implementation status: {selected.implementationStatus}. Community notes are fictional demonstration records and do not represent completed consent or implementation.</p></section></div></Modal>}</Shell>;
 }

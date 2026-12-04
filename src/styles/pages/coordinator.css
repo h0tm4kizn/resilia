@@ -30,6 +30,18 @@
 
 .coordinator-collaboration-card {
   width: 100%;
+  cursor: pointer;
+  transition: border-color .18s ease, box-shadow .18s ease, background-color .18s ease;
+}
+
+.coordinator-collaboration-card:hover,
+.coordinator-collaboration-card:focus-visible,
+.coordinator-researcher-card:hover,
+.coordinator-researcher-card:focus-visible {
+  border-color: var(--olive);
+  background: #fbfdf6;
+  box-shadow: 0 8px 20px rgba(36, 71, 53, .08);
+  outline: none;
 }
 
 .coordinator-researchers-grid {
@@ -37,3 +49,7 @@
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 16px;
 }
+
+.coordinator-researcher-card { cursor: pointer; }
+.researcher-card-action { display: inline-flex; align-items: center; gap: 4px; margin-top: 14px; color: var(--forest); font-size: 12px; font-weight: 700; }
+.researcher-detail-modal .submission-detail-grid svg { display: inline-block; vertical-align: -3px; }

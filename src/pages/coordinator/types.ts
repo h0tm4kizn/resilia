@@ -12,6 +12,7 @@ type ButtonComponent = ComponentType<{
 }>;
 type ModalComponent = ComponentType<{
   children: ReactNode;
+  className?: string;
   dirty?: boolean;
   onClose: () => void;
   title: string;
@@ -21,6 +22,12 @@ type SelectComponent = ComponentType<{
   onChange: (value: string) => void;
   options?: readonly string[];
   ariaLabel?: string;
+  optionLabels?: Record<string, string>;
+  optionDetails?: Record<string, string>;
+  optionSearchText?: Record<string, string>;
+  searchable?: boolean;
+  placeholder?: string;
+  matchTriggerWidth?: boolean;
 }>;
 
 export type CoordinatorPageDependencies = {

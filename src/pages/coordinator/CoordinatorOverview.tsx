@@ -1,18 +1,19 @@
 import { Link } from "react-router-dom";
 import { ClipboardCheck, ClipboardClock, ChevronRight, Network, UsersRound } from "lucide-react";
 import { coordinatorResearchers, studentResearch } from "../../data/demo";
-import { getGreeting } from "../../utils/greeting";
+import { useGreeting } from "../../utils/greeting";
 import type { CoordinatorPageProps } from "./types";
 
 export default function CoordinatorOverview({ dependencies }: CoordinatorPageProps) {
   const { Shell, WorkspaceUtilities, Badge, getStoredProposals, getDisplayName } = dependencies;
+  const greeting = useGreeting(getDisplayName());
   const proposals = getStoredProposals();
   const pending = proposals.filter((proposal) => ["Submitted", "Under Review"].includes(proposal.status));
   const reviewed = proposals.filter((proposal) => ["Accepted", "Declined"].includes(proposal.status));
   return (
     <Shell>
       <div className="workspace-page coordinator-workspace">
-        <div className="page-title"><div><div className="section-kicker">University workspace</div><h1>{getGreeting(getDisplayName())}</h1><p>Review research proposals and support meaningful community–university collaboration.</p></div><WorkspaceUtilities /></div>
+        <div className="page-title"><div><div className="section-kicker">University workspace</div><h1>{greeting}</h1><p>Review research proposals and support meaningful community–university collaboration.</p></div><WorkspaceUtilities /></div>
         <div className="stat-grid coordinator-summary-grid">
           <Link className="stat-card coordinator-summary-card featured" to="/app/coordinator/proposals" aria-label="View proposals awaiting review">
             <div className="coordinator-card-top"><span className="coordinator-summary-icon"><ClipboardClock size={22} strokeWidth={1.8} /></span><ChevronRight size={18} /></div>

@@ -4,16 +4,52 @@
 .student-concern-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
 .student-concern-grid > .student-concern-card { height: 100%; }
 
+.matching-modal-heading { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; }
+.matching-modal-heading .modal-note { margin: 5px 0 0; }
+.matching-modal-count { flex: 0 0 auto; color: var(--muted); font-size: 11px; }
+.matching-detail-list { display: grid; gap: 10px; margin-top: 14px; }
+.matching-detail-row { padding: 14px; border: 1px solid var(--workspace-border); border-radius: 12px; background: #fbfcf8; }
+.matching-detail-copy { min-width: 0; }
+.matching-detail-name { display: flex; align-items: flex-start; justify-content: space-between; gap: 14px; }
+.matching-detail-name strong { min-width: 0; color: var(--forest); font-size: 14px; overflow-wrap: anywhere; }
+.matching-detail-name b { flex: 0 0 auto; color: var(--terra); font-size: 12px; white-space: nowrap; }
+.matching-detail-university { display: block; margin-top: 4px; color: var(--muted); font-size: 11px; line-height: 1.4; overflow-wrap: anywhere; }
+.matching-detail-expertise { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 9px; }
+.matching-detail-expertise span { padding: 4px 8px; border-radius: 999px; background: #e7f0d0; color: var(--forest); font-size: 10px; line-height: 1.2; }
+.matching-detail-copy p { margin: 10px 0 0; color: var(--ink); font-size: 12px; line-height: 1.5; overflow-wrap: anywhere; }
+
 .student-proposals-page .page-title { margin-bottom: 24px; }
 .student-proposals-actions { gap: 14px; align-items: center; }
 .student-proposal-mobile-list,
 .student-proposals-new { display: none; }
 .student-proposals-new { display: flex; flex: 0 0 auto; }
 
-.student-research-project { width: 100%; max-width: none; }
-.student-research-project > p { color: var(--muted); font-size: 13px; }
+.student-research-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+.student-research-card { min-width: 0; padding: 20px; border: 1px solid var(--workspace-border); border-radius: 16px; background: var(--workspace-card); }
+.student-research-card-head, .student-research-progress-label { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.student-research-card h2 { margin: 14px 0 8px; color: var(--forest); font-size: 20px; line-height: 1.2; overflow-wrap: anywhere; }
+.student-research-progress-percent { color: var(--terra); font-size: 18px; font-weight: 700; }
+.student-research-description { margin: 0 0 14px; color: var(--muted); font-size: 13px; line-height: 1.5; }
+.student-research-meta, .student-research-lead, .student-research-universities { display: grid; gap: 7px; color: var(--muted); font-size: 12px; }
+.student-research-meta { gap: 8px; }
+.student-research-meta span { display: flex; align-items: center; gap: 7px; min-width: 0; }
+.student-research-meta svg { flex: 0 0 auto; color: var(--olive); }
+.student-research-lead, .student-research-universities { margin-top: 12px; }
+.student-research-lead strong, .student-research-universities strong, .student-research-progress-label strong { color: var(--forest); font-size: 11px; }
+.student-research-universities span { line-height: 1.45; overflow-wrap: anywhere; }
+.student-research-progress { margin-top: 16px; }
+.student-research-progress-label span { color: var(--muted); font-size: 11px; }
+.student-research-progress .project-progress-track { margin-top: 8px; }
+.student-research-next { display: block; margin-top: 8px; color: var(--muted); font-size: 11px; }
+.student-research-milestones { display: grid; gap: 7px; margin-top: 14px; padding-top: 14px; border-top: 1px solid var(--workspace-border); }
+.student-research-milestones span { display: flex; align-items: center; gap: 7px; color: var(--muted); font-size: 11px; line-height: 1.35; }
+.student-research-milestones svg { flex: 0 0 auto; color: #aeb5aa; }
+.student-research-milestones .completed svg { color: var(--olive); }
+.student-research-details { margin-top: 16px; }
 
 @media (max-width: 767px) {
+  .student-research-grid { grid-template-columns: 1fr; }
+
   .student-proposals-new {
     display: block;
     grid-column: 1 / -1;

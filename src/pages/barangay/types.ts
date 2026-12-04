@@ -1,5 +1,5 @@
 import type { ComponentType, ReactNode } from "react";
-import type { Concern } from "../../types/domain";
+import type { Concern, ResearchCollaboration } from "../../types/domain";
 
 type ShellComponent = ComponentType<{ children: ReactNode }>;
 type WorkspaceUtilitiesComponent = ComponentType;
@@ -22,7 +22,7 @@ type SelectComponent = ComponentType<{
   options?: readonly string[];
   ariaLabel?: string;
 }>;
-type DashboardFilterComponent = ComponentType<{ label: string }>;
+type DashboardFilterComponent = ComponentType<{ label: string; value?: string; options?: readonly string[]; onChange?: (value: string) => void }>;
 
 export type BarangayPageDependencies = {
   Shell: ShellComponent;
@@ -34,6 +34,7 @@ export type BarangayPageDependencies = {
   DashboardFilter: DashboardFilterComponent;
   getStored: () => Concern[];
   getDisplayName: () => string;
+  getCollaborations: () => ResearchCollaboration[];
 };
 
 export type BarangayPageProps = {
