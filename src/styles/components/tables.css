@@ -26,7 +26,7 @@
 
 .submission-row {
   width: 100%;
-  background: transparent;
+  background: #fff;
   color: inherit;
   text-align: left;
   transition: background-color .18s ease;
@@ -38,7 +38,7 @@
   min-width: 104px;
 }
 
-.submission-row:hover { background: var(--workspace-soft); }
+.submission-row:hover { background: #F3F4F6; }
 
 .submission-empty {
   display: grid;

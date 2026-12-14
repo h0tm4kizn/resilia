@@ -4,6 +4,7 @@ import { ChevronRight, Search } from "lucide-react";
 import type { Concern } from "../../types/domain";
 import ConcernDetails from "./ConcernDetails";
 import { isResearchEligible } from "../../services/matchingService";
+import { climateCategories } from "../../utils/climateCategories";
 import type { StudentPageProps } from "./types";
 
 export default function ExploreConcerns({ dependencies }: StudentPageProps) {
@@ -12,7 +13,7 @@ export default function ExploreConcerns({ dependencies }: StudentPageProps) {
   const [query, setQuery] = useState("");
   const [category, setCategory] = useState("All categories");
   const [selected, setSelected] = useState<Concern | null>(null);
-  const categories = ["All categories", ...Array.from(new Set(eligible.map((concern) => concern.category)))];
+  const categories = ["All categories", ...climateCategories];
   const concerns = eligible.filter((concern) =>
     `${concern.title} ${concern.location} ${concern.category}`.toLowerCase().includes(query.toLowerCase()) &&
     (category === "All categories" || concern.category === category),

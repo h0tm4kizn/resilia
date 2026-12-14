@@ -2,7 +2,7 @@
   width: 245px;
   height: 100dvh;
   background: #214735;
-  color: var(--cream);
+  color: var(--on-dark);
   padding: 24px 18px 20px;
   display: flex;
   flex-direction: column;
@@ -22,7 +22,7 @@
 }
 
 .side-top .logo {
-  color: var(--cream);
+  color: var(--on-dark);
   font-size: 18px;
 }
 
@@ -36,7 +36,7 @@
 .side-top button {
   display: none;
   background: none;
-  color: var(--cream);
+  color: var(--on-dark);
 }
 
 .side-top .sidebar-toggle {
@@ -47,7 +47,7 @@
   border-radius: 8px;
 }
 
-.side-top .sidebar-toggle:hover { background: #315b41; }
+.side-top .sidebar-toggle:hover { background: rgba(255, 255, 255, .08); }
 
 .sidebar.collapsed .side-top {
   justify-content: center;
@@ -96,7 +96,7 @@
   align-items: center;
   padding: 0 14px;
   border-radius: 10px;
-  color: #bdd0c1;
+  color: var(--on-dark);
   font-size: 12px;
   transition: background-color .18s ease, color .18s ease;
 }
@@ -114,8 +114,8 @@
 }
 
 .side-nav a:not(.active):hover {
-  background: #3b6048;
-  color: #bdd0c1;
+  background: rgba(255, 255, 255, .08);
+  color: var(--on-dark);
 }
 
 .side-nav a:focus-visible {
@@ -154,7 +154,7 @@
   border-top: 1px solid #53705a;
 }
 
-.side-user:hover { background: #315e45; }
+.side-user:hover { background: rgba(255, 255, 255, .08); }
 
 .side-user:focus-visible {
   outline: 3px solid var(--gold);
@@ -193,7 +193,7 @@
 
 .logout {
   background: none;
-  color: #bfd0c1;
+  color: var(--on-dark);
   font-size: 10px;
   margin-top: 16px;
   padding: 7px 5px;

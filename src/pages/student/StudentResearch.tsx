@@ -2,7 +2,7 @@ import { useState } from "react";
 import { Sprout } from "lucide-react";
 import { demoUniversities, demoUsers } from "../../data/demo";
 import { getCollaborationProgress, getCollaborations } from "../../services/collaborationStore";
-import { getDisplayName } from "../../services/demoStore";
+import { getActiveDemoUser } from "../../services/demoStore";
 import type { ResearchCollaboration } from "../../types/domain";
 import ResearchCollaborationCard from "./ResearchCollaborationCard";
 import type { StudentPageProps } from "./types";
@@ -10,7 +10,7 @@ import type { StudentPageProps } from "./types";
 export default function StudentResearch({ dependencies }: StudentPageProps) {
   const { Shell, Badge, Modal } = dependencies;
   const [selected, setSelected] = useState<ResearchCollaboration | null>(null);
-  const currentUser = demoUsers.find((user) => user.name === getDisplayName() && user.role === "Student / Researcher");
+  const currentUser = getActiveDemoUser();
   const collaborations = getCollaborations().filter((collaboration) => !currentUser || collaboration.researcherIds.includes(currentUser.id));
   const leadResearcher = demoUsers.find((user) => user.id === selected?.leadResearcherId);
   const leadUniversity = demoUniversities.find((university) => university.id === leadResearcher?.universityId);

@@ -138,10 +138,8 @@
     transform: translateY(-50%);
   }
 
-  .submission-mobile-card:hover,
-  .submission-mobile-card:focus-visible {
-    border-color: var(--olive);
-    background: var(--workspace-soft);
+  .submission-mobile-card:hover {
+    background: #F3F4F6;
   }
 
   .submission-mobile-card:focus-visible {

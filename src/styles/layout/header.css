@@ -45,7 +45,7 @@
 
 .workspace-utilities .icon-btn:hover,
 .profile-trigger:hover {
-  background: #e7f0d0;
+  background: var(--hover-surface);
   color: var(--forest);
 }
 
@@ -119,7 +119,7 @@
 
 .workspace-search-result:hover,
 .workspace-notification:hover,
-.profile-menu-surface > button:hover { background: #e7f0d0; }
+.profile-menu-surface > button:hover { background: var(--hover-surface); }
 
 .workspace-search-result small,
 .workspace-notification small,

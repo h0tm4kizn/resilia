@@ -1,16 +1,21 @@
 import { Link, useLocation } from "react-router-dom";
 import { ClipboardList, ChevronRight, GraduationCap, Network, UsersRound } from "lucide-react";
-import { demoUniversities, demoUsers, roles, studentResearch } from "../../data/demo";
+import { demoUniversities, demoUsers, roles } from "../../data/demo";
+import { getCollaborationProgress } from "../../services/collaborationStore";
 import { useGreeting } from "../../utils/greeting";
 import type { AdministratorPageProps } from "./types";
+import { concernStatuses } from "../../utils/statuses";
+import { formatConcernDateTime } from "../../utils/concernDate";
 
 export default function AdministratorOverview({ dependencies }: AdministratorPageProps) {
-  const { Shell, WorkspaceUtilities, getStored, getStoredProposals, getDisplayName } = dependencies;
+  const { Shell, WorkspaceUtilities, getStored, getStoredProposals, getCollaborations, getDisplayName } = dependencies;
   const greeting = useGreeting(getDisplayName());
   const location = useLocation();
   const concerns = getStored();
   const proposals = getStoredProposals();
-  const statuses = ["Submitted", "Under Review", "Matching", "In Research", "Completed", "Rejected"];
+  const collaborations = getCollaborations();
+  const studentResearch = collaborations.map((collaboration) => ({ title: collaboration.title, progress: `${getCollaborationProgress(collaboration)}%`, date: collaboration.updatedAt }));
+  const statuses = concernStatuses;
   const statusCounts = statuses.map((status) => [status, concerns.filter((concern) => concern.status === status).length] as const);
   const activities = [
     ...concerns.slice(0, 3).map((concern) => ({ label: "Community concern", title: concern.title, date: concern.date })),
@@ -61,12 +66,12 @@ export default function AdministratorOverview({ dependencies }: AdministratorPag
         <div className="dashboard-grid coordinator-dashboard-grid admin-dashboard-grid">
           <section className="panel concern-panel">
             <div className="panel-head"><div><span className="section-kicker">Recent platform activity</span><h2>Latest records</h2></div><Link className="text-link" to="/app/admin/submissions">View all <ChevronRight size={16} /></Link></div>
-            <div className="admin-activity-list">{activities.map((activity) => <div className="admin-activity-row" key={`${activity.label}-${activity.title}`}><div><b>{activity.title}</b><span>{activity.label}</span></div><small>{activity.date}</small></div>)}</div>
+            <div className="admin-activity-list">{activities.map((activity) => { const formattedDate = formatConcernDateTime(activity.date); return <div className="admin-activity-row" key={`${activity.label}-${activity.title}`}><div><b>{activity.title}</b><span>{activity.label}</span></div><small className="admin-activity-date"><span>{formattedDate.date}</span>{formattedDate.time && <time>{formattedDate.time}</time>}</small></div>; })}</div>
             {!activities.length && <div className="student-empty">No platform activity recorded yet.</div>}
           </section>
           <section className="panel admin-status-panel">
             <div className="panel-head"><div><span className="section-kicker">Community concerns</span><h2>By status</h2></div></div>
-            <div className="admin-status-list">{statusCounts.map(([status, count]) => <div className="admin-status-row" key={status}><span>{status}</span><strong>{count}</strong></div>)}</div>
+            <div className="admin-status-list">{statusCounts.map(([status, count]) => <Link className="admin-status-row" to={`/app/admin/submissions?status=${encodeURIComponent(status)}`} key={status} aria-label={`View ${count} ${status} community concerns`}><span>{status}</span><strong>{count}</strong></Link>)}</div>
           </section>
         </div>
         <div className="dashboard-grid coordinator-dashboard-grid admin-dashboard-grid">

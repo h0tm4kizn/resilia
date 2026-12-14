@@ -229,7 +229,7 @@
 .mini-icon {
   width: 32px;
   height: 32px;
-  background: var(--cream);
+  background: var(--surface-subtle);
   border-radius: 10px;
   display: grid;
   place-items: center;
@@ -628,7 +628,7 @@
   height: 40px;
 }
 .about {
-  background: #fff9f2;
+  background: var(--white);
   padding-top: 92px;
   padding-bottom: 96px;
 }
@@ -644,7 +644,7 @@
   border: 1px solid rgba(248, 233, 215, .35);
   border-radius: 50%;
   background: var(--forest);
-  color: var(--cream);
+  color: var(--on-dark);
   box-shadow: 0 10px 24px rgba(10, 31, 22, .2);
   transition: transform .2s ease, background-color .2s ease;
 }
@@ -692,7 +692,7 @@
   transition: transform 0.2s;
 }
 .about .text-link:hover svg {
-  transform: translateX(4px);
+  transform: translateX(3px);
 }
 @keyframes about-cursor {
   50% {
@@ -957,7 +957,7 @@
   position: absolute;
   left: 0;
   bottom: 0;
-  color: #fff4e6;
+  color: var(--on-dark);
   font-size: 42px;
   letter-spacing: 8px;
   line-height: 1;

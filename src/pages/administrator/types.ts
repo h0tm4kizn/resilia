@@ -17,6 +17,8 @@ type SelectComponent = ComponentType<{
   onChange: (value: string) => void;
   options?: readonly string[];
   ariaLabel?: string;
+  matchTriggerWidth?: boolean;
+  className?: string;
 }>;
 
 export type AdministratorPageDependencies = {

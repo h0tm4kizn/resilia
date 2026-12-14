@@ -1,19 +1,24 @@
 import { useState } from "react";
 import { Link } from "react-router-dom";
 import { ClipboardCheck, ChevronRight, CloudRain, FileText, Handshake, Search } from "lucide-react";
-import { studentResearch } from "../../data/demo";
+import { getActiveDemoUser } from "../../services/demoStore";
+import { getCollaborationProgress } from "../../services/collaborationStore";
 import type { Concern } from "../../types/domain";
 import { useGreeting } from "../../utils/greeting";
+import { isResearchEligible } from "../../services/matchingService";
 import ConcernDetails from "./ConcernDetails";
 import type { StudentPageProps } from "./types";
 
 export default function StudentOverview({ dependencies }: StudentPageProps) {
-  const { Shell, WorkspaceUtilities, getStored, getStoredProposals, getDisplayName } = dependencies;
+  const { Shell, WorkspaceUtilities, getStored, getStoredProposals, getCollaborations, getDisplayName } = dependencies;
   const greeting = useGreeting(getDisplayName());
   const concerns = getStored();
   const proposals = getStoredProposals();
+  const activeUser = getActiveDemoUser();
+  const collaborations = getCollaborations().filter((collaboration) => collaboration.researcherIds.includes(activeUser?.id ?? ""));
+  const studentResearch = collaborations.map((collaboration) => ({ title: collaboration.title, progress: `${getCollaborationProgress(collaboration)}%`, focus: collaboration.expectedDeliverables, stage: collaboration.milestones.find((milestone) => milestone.status !== "Completed")?.title ?? "All milestones completed" }));
   const underReview = proposals.filter((proposal) => proposal.status === "Under Review");
-  const opportunities = concerns.filter((concern) => ["Matching", "In Research"].includes(concern.status));
+  const opportunities = concerns.filter(isResearchEligible);
   const [selected, setSelected] = useState<Concern | null>(null);
   return (
     <Shell>

@@ -25,7 +25,8 @@
 .student-proposals-new { display: flex; flex: 0 0 auto; }
 
 .student-research-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
-.student-research-card { min-width: 0; padding: 20px; border: 1px solid var(--workspace-border); border-radius: 16px; background: var(--workspace-card); }
+.student-research-card { display: flex; flex-direction: column; min-width: 0; height: 100%; padding: 20px; border: 1px solid var(--workspace-border); border-radius: 16px; background: var(--workspace-card); transition: transform 220ms ease, box-shadow 220ms ease; }
+.student-research-card:hover { transform: translateY(-4px); box-shadow: 0 12px 28px rgba(20, 45, 35, .08); }
 .student-research-card-head, .student-research-progress-label { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
 .student-research-card h2 { margin: 14px 0 8px; color: var(--forest); font-size: 20px; line-height: 1.2; overflow-wrap: anywhere; }
 .student-research-progress-percent { color: var(--terra); font-size: 18px; font-weight: 700; }
@@ -45,7 +46,12 @@
 .student-research-milestones span { display: flex; align-items: center; gap: 7px; color: var(--muted); font-size: 11px; line-height: 1.35; }
 .student-research-milestones svg { flex: 0 0 auto; color: #aeb5aa; }
 .student-research-milestones .completed svg { color: var(--olive); }
-.student-research-details { margin-top: 16px; }
+.student-research-details { display: flex; justify-content: flex-end; width: 100%; margin-top: auto; padding-top: 16px; }
+
+@media (prefers-reduced-motion: reduce) {
+  .student-research-card { transition: none; }
+  .student-research-card:hover { transform: none; }
+}
 
 @media (max-width: 767px) {
   .student-research-grid { grid-template-columns: 1fr; }

@@ -45,6 +45,7 @@ import {
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import type { LucideIcon } from "lucide-react";
 import "../styles/main.css";
+import { climateCategories } from "../utils/climateCategories";
 import peopleImage from "../images/people.webp";
 import footerLogo from "../images/footer.webp";
 import loginLandImage from "../images/login-land.webp";
@@ -112,7 +113,7 @@ import {
   startDemoSession,
 } from "../services/demoStore";
 import { getCollaborations } from "../services/collaborationStore";
-import type { Role, SubmissionStatus } from "../types/domain";
+import type { ClimateCategory, Role, SubmissionStatus } from "../types/domain";
 import type { CoordinatorResearcher } from "../components/workspace/types";
 
 
@@ -147,7 +148,7 @@ function Dashboard() {
   const [showForm, setShowForm] = useState(false);
   const [toast, setToast] = useState("");
   const [title, setTitle] = useState("");
-  const [category, setCategory] = useState("Flooding");
+  const [category, setCategory] = useState<ClimateCategory>("Flooding");
   const isBarangay = role.startsWith("Barangay");
   if (isBarangay) return <BarangayOverview dependencies={getBarangayPageDependencies()} />;
   if (role.startsWith("Student")) return <StudentOverview dependencies={getStudentPageDependencies()} />;
@@ -161,8 +162,8 @@ function Dashboard() {
         title,
         category,
         location: "Demo location",
-        status: "Submitted",
-        date: "Just now",
+        status: "Submitted" as const,
+        date: new Date().toISOString(),
       },
       ...concerns,
     ];
@@ -310,8 +311,8 @@ function Dashboard() {
               Climate category
               <SubmissionStatusSelect
                 value={category}
-                onChange={setCategory}
-                options={["Flooding", "Drought", "Water shortages", "Agriculture"]}
+                onChange={(value) => setCategory(value as ClimateCategory)}
+                options={climateCategories}
                 ariaLabel="Select climate category"
               />
             </label>
@@ -341,6 +342,7 @@ function getStudentPageDependencies(): StudentPageDependencies {
     SubmissionStatusSelect,
     getStored,
     getStoredProposals,
+    getCollaborations,
     getDisplayName,
   };
 }
@@ -353,6 +355,7 @@ function getCoordinatorPageDependencies(): CoordinatorPageDependencies {
     Modal,
     SubmissionStatusSelect,
     getStoredProposals,
+    getCollaborations,
     getDisplayName,
   };
 }

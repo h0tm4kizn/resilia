@@ -13,12 +13,12 @@ export default function Sidebar({
   displayName, initials, onAccount, onLogout,
 }: SidebarProps) {
   const items = role.startsWith("Barangay")
-    ? [["Overview", "/app", LayoutDashboard], ["My submissions", "/app/submissions", ClipboardList], ["Matching preview", "/app/matching", Network]]
+      ? [["Overview", "/app", LayoutDashboard], ["My submissions", "/app/submissions", ClipboardList], ["Matching preview", "/app/matching", Network]]
     : role.startsWith("Student")
-      ? [["Overview", "/app", LayoutDashboard], ["Explore Concerns", "/app/explore", Search], ["My Proposals", "/app/proposals", ClipboardList], ["My Research", "/app/research", Sprout]]
+      ? [["Overview", "/app", LayoutDashboard], ["Explore concerns", "/app/explore", Search], ["My proposals", "/app/proposals", ClipboardList], ["My research", "/app/research", Sprout]]
       : role.startsWith("University")
-        ? [["Overview", "/app", LayoutDashboard], ["Research Proposals", "/app/coordinator/proposals", ClipboardList], ["Collaborations", "/app/coordinator/collaborations", Network], ["University Researchers", "/app/coordinator/researchers", UsersRound]]
-        : [["Overview", "/app", LayoutDashboard], ["Community submissions", "/app/admin/submissions", ClipboardList], ["Research projects", "/app/admin/projects", Layers], ["User Management", "/app/admin/users", UsersRound]];
+      ? [["Overview", "/app", LayoutDashboard], ["Research proposals", "/app/coordinator/proposals", ClipboardList], ["Collaborations", "/app/coordinator/collaborations", Network], ["University researchers", "/app/coordinator/researchers", UsersRound]]
+      : [["Overview", "/app", LayoutDashboard], ["Community submissions", "/app/admin/submissions", ClipboardList], ["Research projects", "/app/admin/projects", Layers], ["User management", "/app/admin/users", UsersRound]];
 
   return (
     <>

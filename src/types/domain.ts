@@ -7,9 +7,11 @@ export type Role =
 export type Concern = {
   id: string;
   title: string;
-  category: string;
+  category: ClimateCategory;
   location: string;
-  status: string;
+  registeredLocation?: string;
+  affectedLocation?: string;
+  status: ConcernStatus;
   date: string;
   submittedBy?: string;
   description?: string;
@@ -18,9 +20,22 @@ export type Concern = {
   reviewedAt?: string;
   reviewReason?: string;
   reviewDecision?: "Verified" | "Clarification Requested" | "Rejected";
+  clarificationResponse?: string;
+  reviewHistory?: ConcernReview[];
+};
+
+export type ConcernReview = {
+  decision: "Verified" | "Clarification Requested" | "Rejected" | "Resubmitted";
+  reviewerId?: string;
+  date: string;
+  reason?: string;
+  response?: string;
 };
 
 export type DemoSession = { active: true; role: Role; userId: string; route: string };
+
+export type ClimateCategory = "Flooding" | "Water Shortages" | "Drought" | "Agriculture" | "Extreme Heat" | "Landslides" | "Severe Storms" | "Coastal Hazards" | "Environmental Degradation";
+export type ConcernStatus = "Draft" | "Submitted" | "Clarification Requested" | "Resubmitted" | "Under Review" | "Matching" | "In Research" | "Completed" | "Rejected";
 
 export type Proposal = {
   id?: string;
@@ -31,7 +46,7 @@ export type Proposal = {
   researcherId?: string;
   universityId?: string;
   date: string;
-  status: "Draft" | "Submitted" | "Under Review" | "Accepted" | "Declined";
+  status: "Draft" | "Submitted" | "Under Review" | "Needs Revision" | "Accepted" | "Declined";
   focus: string;
   submittedAt?: string;
   reviewedBy?: string;
@@ -71,7 +86,7 @@ export type ResearchProject = {
   universityId?: string;
 };
 
-export type CollaborationStatus = "Planning" | "Active" | "Completed" | "On Hold";
+export type CollaborationStatus = "Planning" | "Active" | "Completed" | "On Hold" | "Suspended" | "Discontinued";
 export type MilestoneStatus = "Not Started" | "In Progress" | "Completed";
 export type ImplementationStatus = "Planned" | "In Progress" | "Proposed for Community Implementation" | "Pilot Implementation" | "Implemented";
 
@@ -140,12 +155,8 @@ export type AdminUser = {
   id: string;
   name: string;
   role: Role;
-  status: "Active";
+  status: "Active" | "Inactive";
   detail: string;
 };
 
-export type SubmissionStatus =
-  | "All statuses"
-  | "Under Review"
-  | "Matching"
-  | "In Research";
+export type SubmissionStatus = "All statuses" | ConcernStatus | "Clarification Requested";

@@ -151,6 +151,14 @@ npm run build
 npm run lint
 ```
 
+### Workflow and data validation
+
+```bash
+npm run test
+```
+
+This runs the lightweight workflow-rule assertions and validates seeded proposal, concern, and collaboration relationships.
+
 ## Digital Inclusion
 
 The proposed platform should address the digital divide through measures such as:

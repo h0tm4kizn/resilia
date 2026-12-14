@@ -6,7 +6,8 @@
   "scripts": {
     "dev": "vite",
     "build": "tsc -b && vite build",
-    "lint": "tsc -b --pretty false"
+    "lint": "tsc -b --pretty false",
+    "test": "node --experimental-strip-types tests/workflowRules.test.ts && node scripts/validate-demo-data.mjs"
   },
   "dependencies": {
     "@vitejs/plugin-react": "latest",

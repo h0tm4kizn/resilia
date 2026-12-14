@@ -167,8 +167,8 @@ function typeAboutPhrase(reduced: boolean) {
 function syncProcessCopy() {
   const process = document.querySelector<HTMLElement>(".process");
   const steps = process?.querySelector<HTMLElement>(".steps");
-  if (!process || !steps || process.dataset.journeyReady) return;
-  process.dataset.journeyReady = "true";
+  if (!process || !steps || process.dataset.journeyCopyReady) return;
+  process.dataset.journeyCopyReady = "true";
   const heading = process.querySelector(".section-heading");
   if (heading && !process.querySelector(".people-illustration"))
     heading.insertAdjacentHTML(
@@ -209,6 +209,27 @@ function syncProcessCopy() {
         </motion.div>,
       );
   });
+}
+function useJourneyLineDrawing() {
+  useEffect(() => {
+    const process = document.querySelector<HTMLElement>(".process");
+    if (!process) return;
+    const drawLine = () => process.dataset.journeyReady = "true";
+    const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const animationSupported = typeof CSS !== "undefined" && CSS.supports("animation-name", "journey-draw");
+    if (reducedMotion || !("IntersectionObserver" in window) || !animationSupported) {
+      process.dataset.journeyFallback = "true";
+      drawLine();
+      return;
+    }
+    const observer = new IntersectionObserver(([entry]) => {
+      if (!entry?.isIntersecting) return;
+      drawLine();
+      observer.disconnect();
+    }, { threshold: 0.2 });
+    observer.observe(process);
+    return () => observer.disconnect();
+  }, []);
 }
 function ChallengeShowcase() {
   const reduce = useReducedMotion();
@@ -471,6 +492,7 @@ function refreshLandingComposition() {
       '<span class="eyebrow-dot"></span> A space for shared climate action';
 }
 function Landing() {
+  useJourneyLineDrawing();
   useLandingLifecycle({
     initialize: () => { syncClosingComposition(); refreshLandingComposition(); },
     mountChallenge: mountChallengeEditorial,

@@ -1,5 +1,5 @@
 import type { ComponentType, ReactNode } from "react";
-import type { Concern, Proposal } from "../../types/domain";
+import type { Concern, Proposal, ResearchCollaboration } from "../../types/domain";
 
 export type ShellComponent = ComponentType<{ children: ReactNode }>;
 export type WorkspaceUtilitiesComponent = ComponentType;
@@ -33,6 +33,7 @@ export type StudentPageDependencies = {
   SubmissionStatusSelect: SelectComponent;
   getStored: () => Concern[];
   getStoredProposals: () => Proposal[];
+  getCollaborations: () => ResearchCollaboration[];
   getDisplayName: () => string;
 };
 

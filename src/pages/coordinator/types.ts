@@ -1,5 +1,5 @@
 import type { ComponentType, ReactNode } from "react";
-import type { Proposal } from "../../types/domain";
+import type { Proposal, ResearchCollaboration } from "../../types/domain";
 
 type ShellComponent = ComponentType<{ children: ReactNode }>;
 type WorkspaceUtilitiesComponent = ComponentType;
@@ -38,6 +38,7 @@ export type CoordinatorPageDependencies = {
   Modal: ModalComponent;
   SubmissionStatusSelect: SelectComponent;
   getStoredProposals: () => Proposal[];
+  getCollaborations: () => ResearchCollaboration[];
   getDisplayName: () => string;
 };
 

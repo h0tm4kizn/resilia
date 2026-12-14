@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import { ChevronLeft, GraduationCap, Leaf, ShieldCheck, Users } from "lucide-react";
+import { Check, ChevronLeft, GraduationCap, Leaf, ShieldCheck, Users } from "lucide-react";
 import Button from "../../components/ui/Button";
 import Logo from "../../components/ui/Logo";
 import { roles } from "../../data/demo";
@@ -11,8 +11,12 @@ import loginLandImage from "../../images/login-land.webp";
 export default function Login() {
   const nav = useNavigate();
   const [role, setRole] = useState<Role>(() => getActiveDemoRole() ?? "Barangay Representative");
+  const [error, setError] = useState("");
   const enter = () => {
-    startDemoSession(role);
+    if (!startDemoSession(role)) {
+      setError("This demo account is inactive. Choose another role or reactivate the account from User Management.");
+      return;
+    }
     nav("/app");
   };
   return (
@@ -38,6 +42,7 @@ export default function Login() {
                   key={r}
                   onClick={() => setRole(r)}
                 >
+                  {role === r && <Check className="role-selected-check" size={16} strokeWidth={2.5} aria-hidden="true" />}
                   <span className="role-icon">
                     {r.startsWith("Barangay") ? <Users /> : r.startsWith("Student") ? <GraduationCap /> : r.startsWith("University") ? <Leaf /> : <ShieldCheck />}
                   </span>
@@ -48,6 +53,7 @@ export default function Login() {
                 </button>
               ))}
             </div>
+            {error && <p className="account-error" role="alert">{error}</p>}
             <Button onClick={enter}>Continue as {role}</Button>
           </div>
       </main>

@@ -38,7 +38,7 @@
 }
 
 .btn-light:hover {
-  background: #e7f0d0;
+  background: var(--hover-surface);
   color: var(--forest);
   transform: scale(1.04);
 }
@@ -56,17 +56,46 @@
   font-size: 14px;
   line-height: 1.2;
   cursor: pointer;
-  transition: color .18s ease, text-decoration-color .18s ease;
+  transition: color .2s ease-out, transform .2s ease-out, text-decoration-color .2s ease-out;
 }
 
-.text-link:hover { color: #6b8e3e; }
+.text-link:hover,
+.text-link:focus-visible {
+  color: #6b8e3e;
+  transform: translateY(-2px);
+}
 
 .text-link:focus-visible {
   outline: 3px solid var(--gold);
   outline-offset: 3px;
 }
 
-.text-link svg { flex: 0 0 auto; }
+.text-link svg {
+  flex: 0 0 auto;
+  transition: transform .2s ease-out;
+}
+
+.text-link:hover svg,
+.text-link:focus-visible svg {
+  transform: translateX(3px);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .text-link,
+  .text-link svg {
+    transition: none;
+  }
+
+  .text-link:hover,
+  .text-link:focus-visible {
+    transform: none;
+  }
+
+  .text-link:hover svg,
+  .text-link:focus-visible svg {
+    transform: none;
+  }
+}
 
 .btn-small {
   min-height: 36px;
@@ -85,15 +114,15 @@
 }
 
 .btn-outline:hover {
-  background: #e7f0d0;
+  background: var(--hover-surface);
   color: var(--forest);
   transform: scale(1.04);
 }
 
 .btn-danger {
   min-height: 44px;
-  padding: 0 18px;
-  border: 1px solid #c97c52;
+  padding: 0 20px;
+  border: 0;
   border-radius: 999px;
   background: #f4e1d3;
   color: #924b2d;
@@ -104,4 +133,14 @@
   background: #c9774f;
   color: #fff;
   transform: scale(1.04);
+}
+
+.pagination { display: flex; align-items: center; justify-content: center; gap: 18px; margin-top: 24px; color: var(--forest); font-size: 12px; }
+.pagination-control { min-height: 40px; display: inline-flex; align-items: center; justify-content: center; gap: 5px; padding: 0 13px; border: 1px solid var(--workspace-border); border-radius: 10px; background: var(--white); color: var(--forest); font-size: 12px; font-weight: 600; transition: background-color .15s ease, color .15s ease, border-color .15s ease; }
+.pagination-control:hover:not(:disabled) { background: var(--hover-surface); color: var(--forest); }
+.pagination-control:focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; }
+.pagination-control:disabled { cursor: not-allowed; opacity: .55; background: #f7f7f5; color: var(--muted); }
+
+@media (prefers-reduced-motion: reduce) {
+  .pagination-control { transition: none; }
 }
